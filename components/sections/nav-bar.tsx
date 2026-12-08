@@ -7,6 +7,8 @@ const ModeToggle = dynamic(
   { ssr: false },
 );
 import Link from "next/link";
+import Image from "next/image";
+import logoImg from "@/public/logo.png";
 import { usePathname } from "next/navigation";
 import { Button } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
@@ -113,9 +115,14 @@ export function NavBar() {
             href="/"
             className="flex items-center gap-2.5 group cursor-pointer"
           >
-            <span className="flex h-8 w-8 items-center justify-center rounded-lg bg-primary text-primary-foreground font-display text-sm font-bold tracking-tight transition-transform duration-200 group-hover:scale-105">
-              B
-            </span>
+            <Image
+              src={logoImg}
+              alt="Bhathiya Lakshan logo"
+              width={32}
+              height={22}
+              className="h-6 w-auto invert dark:invert-0 transition-transform duration-200 group-hover:scale-105"
+              priority
+            />
             <span className="font-display text-sm font-semibold tracking-tight text-foreground">
               Bhathiya<span className="text-muted-foreground">.dev</span>
             </span>

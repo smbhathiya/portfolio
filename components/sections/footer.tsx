@@ -1,6 +1,8 @@
 "use client";
 
 import Link from "next/link";
+import Image from "next/image";
+import logoImg from "@/public/logo.png";
 import { usePathname } from "next/navigation";
 import { ScrollToTopButton } from "../ui/scroll-to-top-button";
 import { WhatsAppMessageButton } from "../ui/whatsapp-message-button";
@@ -60,10 +62,14 @@ export function Footer() {
         <div className="pt-14 pb-10 grid grid-cols-1 md:grid-cols-12 gap-10">
           {/* Brand column */}
           <div className="space-y-4 md:col-span-5">
-            <Link href="/" className="inline-flex items-center gap-2.5">
-              <span className="flex h-8 w-8 items-center justify-center rounded-lg bg-primary text-primary-foreground font-display text-sm font-bold">
-                B
-              </span>
+            <Link href="/" className="inline-flex items-center gap-3 group">
+              <Image
+                src={logoImg}
+                alt="Bhathiya Lakshan logo"
+                width={36}
+                height={24}
+                className="h-7 w-auto invert dark:invert-0 transition-transform duration-200 group-hover:scale-105"
+              />
               <div>
                 <p className="font-display text-base font-bold tracking-tight leading-none">
                   Bhathiya<span className="text-muted-foreground">.dev</span>
