@@ -131,7 +131,7 @@ export function NavBar() {
           {/* Desktop nav */}
           <nav
             aria-label="Main navigation"
-            className="hidden md:flex items-center gap-1 rounded-full border border-border/70 bg-card/60 backdrop-blur-md px-1.5 py-1 shadow-2xs"
+            className="hidden md:flex items-center gap-1"
           >
             {navItems.map((item) => {
               const isActive = activeSection === item.href;
@@ -146,17 +146,17 @@ export function NavBar() {
                     )
                   }
                   className={cn(
-                    "relative px-4 py-1.5 text-xs font-medium tracking-wide transition-colors duration-200 rounded-full",
+                    "relative px-3.5 py-2 text-[13px] font-medium tracking-normal transition-colors duration-200",
                     isActive
-                      ? "text-primary-foreground"
+                      ? "text-foreground"
                       : "text-muted-foreground hover:text-foreground",
                   )}
                 >
                   <span className="relative z-10">{item.label}</span>
                   {isActive && (
-                    <motion.div
-                      layoutId="active-pill"
-                      className="absolute inset-0 bg-primary rounded-full shadow-xs"
+                    <motion.span
+                      layoutId="active-nav-indicator"
+                      className="absolute inset-x-3.5 -bottom-[1px] h-[2px] rounded-full bg-foreground"
                       transition={{
                         type: "spring",
                         stiffness: 420,
