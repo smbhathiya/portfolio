@@ -1,8 +1,9 @@
 "use client";
 
 import Image from "next/image";
-// Static import: hashed URL with a 1-year immutable cache + auto blur placeholder.
-import heroPhoto from "@/public/bhathiya-lakshan.jpg";
+import Link from "next/link";
+// Static import: transparent background cutout PNG with immutable hashed cache.
+import heroPhoto from "@/public/me-nobg.png";
 import { Button } from "@/components/ui/button";
 import { motion, useScroll, useTransform } from "framer-motion";
 import { useRef, type MouseEvent } from "react";
@@ -14,6 +15,7 @@ import {
   IconBrandGithub,
   IconBrandFacebook,
   IconArrowRight,
+  IconArrowUpRight,
   IconMapPin,
   IconBriefcase,
 } from "@tabler/icons-react";
@@ -43,46 +45,40 @@ const socials = [
   },
 ];
 
-const badgeClass =
-  "hero-badge text-[9px] md:text-[10px] font-bold tracking-widest uppercase glass px-2 md:px-3 py-1.5 rounded-lg text-foreground flex items-center gap-1 md:gap-1.5";
+const metrics = [
+  { value: "2+", label: "Years Experience" },
+  { value: "50+", label: "Org Users Supported" },
+  { value: "10+", label: "Production Systems" },
+];
 
 export function HeroSection() {
   const sectionRef = useRef<HTMLElement>(null);
   const { scrollY } = useScroll();
-  const opacity = useTransform(scrollY, [0, 300], [1, 0]);
+  const scrollIndicatorOpacity = useTransform(scrollY, [0, 260], [1, 0]);
 
   useGSAP(
     () => {
-      // The photo is the LCP element: never hide it (no opacity: 0),
-      // only give it a subtle settle-in motion so it paints immediately.
-      gsap.set(".hero-image", { y: 16, scale: 0.98 });
-      gsap.set(".hero-char", { opacity: 0, y: 38 });
-      gsap.set(".hero-name-2", { opacity: 0, y: 38 });
-      gsap.set(".hero-desc", { opacity: 0, y: 20 });
-      gsap.set(".hero-cta", { opacity: 0, y: 20 });
-      gsap.set(".hero-social", { opacity: 0, y: 14 });
-      gsap.set(".hero-badge", { opacity: 0, y: 10 });
+      // Keep the LCP portrait visible immediately; subtle settle-in motion only.
+      gsap.set(".hero-portrait", { y: 14, scale: 0.985 });
+      gsap.set(".hero-reveal", { opacity: 0, y: 22 });
 
       gsap
-        .timeline({ delay: 0.05 })
-        .to(".hero-image", { y: 0, scale: 1, duration: 0.8, ease: "power3.out" }, 0)
+        .timeline({ delay: 0.04 })
         .to(
-          ".hero-char",
-          { opacity: 1, y: 0, duration: 0.65, stagger: 0.04, ease: "power3.out" },
+          ".hero-portrait",
+          { y: 0, scale: 1, duration: 0.75, ease: "power3.out" },
           0,
         )
-        .to(".hero-name-2", { opacity: 1, y: 0, duration: 0.7, ease: "power3.out" }, 0.3)
-        .to(".hero-desc", { opacity: 1, y: 0, duration: 0.6, ease: "power3.out" }, 0.45)
-        .to(".hero-cta", { opacity: 1, y: 0, duration: 0.6, ease: "power3.out" }, 0.6)
         .to(
-          ".hero-social",
-          { opacity: 1, y: 0, duration: 0.45, stagger: 0.07, ease: "power3.out" },
-          0.7,
-        )
-        .to(
-          ".hero-badge",
-          { opacity: 1, y: 0, duration: 0.45, stagger: 0.1, ease: "back.out(1.5)" },
-          0.5,
+          ".hero-reveal",
+          {
+            opacity: 1,
+            y: 0,
+            duration: 0.6,
+            stagger: 0.08,
+            ease: "power3.out",
+          },
+          0.06,
         );
     },
     { scope: sectionRef },
@@ -92,128 +88,167 @@ export function HeroSection() {
     const el = document.getElementById("contact");
     if (!el) return;
     e.preventDefault();
-    window.scrollTo({ top: el.offsetTop - 80, behavior: "smooth" });
+    window.scrollTo({ top: el.offsetTop - 76, behavior: "smooth" });
   };
 
   return (
     <section
       id="home"
       ref={sectionRef}
-      className="min-h-screen relative overflow-hidden"
+      className="min-h-screen relative overflow-hidden flex items-center"
     >
-      {/* Background decorative elements */}
+      {/* Subtle architectural dot grid */}
       <div className="absolute inset-0 pointer-events-none">
         <div
-          className="absolute inset-0 mask-fade opacity-[0.06] dark:opacity-[0.08]"
+          className="absolute inset-0 mask-fade opacity-[0.045] dark:opacity-[0.07]"
           style={{
             backgroundImage:
               "radial-gradient(circle, currentColor 1px, transparent 1px)",
-            backgroundSize: "24px 24px",
+            backgroundSize: "28px 28px",
           }}
         />
       </div>
 
-      <div className="flex items-center justify-center min-h-screen pt-[88px] pb-24 md:pt-32 md:pb-20 relative z-10">
+      <div className="w-full pt-24 pb-24 md:pt-28 md:pb-20 relative z-10">
         <div className="container px-5 md:px-8 max-w-7xl mx-auto">
-          <div className="grid grid-cols-1 md:grid-cols-12 gap-8 md:gap-12 items-center">
-            {/* Text block - below the photo on mobile, left on desktop */}
-            <div className="order-2 md:order-1 md:col-span-7 flex flex-col gap-5 md:gap-7">
-              <div className="hero-badge glass flex items-center gap-2 md:gap-2.5 w-fit rounded-lg px-3.5 md:px-4 py-1.5 md:py-2">
+          <div className="grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-12 items-center">
+            {/* ── Left Column: Editorial Intro ── */}
+            <div className="order-2 lg:order-1 lg:col-span-7 flex flex-col gap-6">
+              {/* Status badge */}
+              <div className="hero-reveal inline-flex items-center gap-2.5 w-fit rounded-full border border-border/80 bg-card/80 backdrop-blur-md px-3.5 py-1.5 shadow-2xs">
                 <span className="relative flex h-2 w-2">
-                  <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-primary opacity-60" />
-                  <span className="relative inline-flex rounded-full h-2 w-2 bg-primary" />
+                  <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-status opacity-75" />
+                  <span className="relative inline-flex rounded-full h-2 w-2 bg-status" />
                 </span>
-                <span className="text-xs font-semibold tracking-widest text-primary uppercase">
+                <span className="font-mono text-[11px] font-medium tracking-wider uppercase text-foreground/85">
                   Available for new opportunities
                 </span>
               </div>
 
-              <h1 className="text-[clamp(3.5rem,14vw,5rem)] md:text-[clamp(4.5rem,8vw,7.5rem)] font-black uppercase tracking-tight leading-[0.9]">
-                <span className="sr-only">
-                  Bhathiya Lakshan - Full Stack Software Engineer in Sri Lanka
-                </span>
-                <span aria-hidden="true" className="block">
-                  {"Bhathiya".split("").map((char, i) => (
-                    <span key={i} className="hero-char inline-block">
-                      {char}
-                    </span>
-                  ))}
-                </span>
-                <span aria-hidden="true" className="hero-name-2 block">
-                  Lakshan
-                </span>
-              </h1>
+              {/* Headline */}
+              <div className="hero-reveal space-y-3">
+                <p className="font-mono text-xs font-medium tracking-widest uppercase text-muted-foreground">
+                  Full-Stack Software Engineer &nbsp;/&nbsp; Sri Lanka
+                </p>
+                <h1 className="font-display text-[clamp(3rem,11vw,4.75rem)] lg:text-[clamp(3.75rem,6vw,5.75rem)] font-bold tracking-tighter leading-[0.95] text-foreground">
+                  <span className="sr-only">
+                    Bhathiya Lakshan - Full Stack Software Engineer in Sri Lanka
+                  </span>
+                  <span aria-hidden="true" className="block">
+                    Bhathiya
+                  </span>
+                  <span
+                    aria-hidden="true"
+                    className="block text-muted-foreground/75"
+                  >
+                    Lakshan.
+                  </span>
+                </h1>
+              </div>
 
-              <p className="hero-desc flex items-center gap-4">
-                <span className="h-px w-12 bg-border" aria-hidden="true" />
-                <span className="text-xs font-bold tracking-widest uppercase text-muted-foreground/60">
-                  Full Stack Software Engineer &nbsp;·&nbsp; Sri Lanka
+              {/* Value proposition */}
+              <p className="hero-reveal text-muted-foreground text-base md:text-lg leading-relaxed max-w-xl">
+                Architecting high-reliability web applications, custom business
+                systems, and cloud infrastructure. Currently leading engineering
+                initiatives at{" "}
+                <span className="text-foreground font-medium">IMOS</span> and{" "}
+                <span className="text-foreground font-medium">
+                  Digi Pro Solutions
                 </span>
+                .
               </p>
 
-              <p className="hero-desc text-muted-foreground text-sm md:text-lg leading-relaxed max-w-lg">
-                Architecting scalable web applications and managing robust cloud
-                ecosystems. Currently driving digital innovation at IMOS and
-                Digi Pro Solutions.
-              </p>
-
-              <div className="hero-cta flex flex-row gap-3 md:gap-4 items-center">
+              {/* CTAs & Socials */}
+              <div className="hero-reveal flex flex-wrap items-center gap-3 pt-1">
                 <Button
                   size="lg"
-                  className="flex-1 md:flex-none h-12 md:px-8 text-sm font-semibold tracking-wide group cursor-pointer"
+                  className="h-12 px-6 rounded-full text-sm font-medium tracking-wide group cursor-pointer shadow-sm"
                   asChild
                 >
                   <a href="#contact" onClick={scrollToContact}>
-                    Let&apos;s Talk
+                    Start a Conversation
                     <IconArrowRight className="ml-2 w-4 h-4 group-hover:translate-x-1 transition-transform" />
                   </a>
                 </Button>
-                <div className="flex items-center gap-1.5 md:gap-2">
+
+                <Button
+                  variant="outline"
+                  size="lg"
+                  className="h-12 px-6 rounded-full text-sm font-medium tracking-wide bg-card/70 hover:bg-accent group"
+                  asChild
+                >
+                  <Link href="/projects">
+                    View Projects
+                    <IconArrowUpRight className="ml-1.5 w-4 h-4 text-muted-foreground group-hover:text-foreground group-hover:translate-x-0.5 group-hover:-translate-y-0.5 transition-all" />
+                  </Link>
+                </Button>
+
+                <div className="flex items-center gap-1.5 sm:ml-2">
                   {socials.map(({ icon: Icon, href, label }) => (
-                    <motion.a
+                    <a
                       key={label}
                       href={href}
                       target="_blank"
                       rel="noopener noreferrer me"
                       aria-label={label}
-                      className="hero-social w-11 h-11 md:w-10 md:h-10 flex items-center justify-center rounded-xl md:rounded-lg glass text-muted-foreground hover:text-primary hover:border-primary/30 hover:bg-primary/5 transition-all duration-200"
-                      whileHover={{ y: -3, scale: 1.08 }}
-                      whileTap={{ scale: 0.92 }}
-                      transition={{ type: "spring", stiffness: 400, damping: 15 }}
+                      className="w-10 h-10 flex items-center justify-center rounded-full border border-border/70 bg-card/60 text-muted-foreground hover:text-foreground hover:border-foreground/30 hover:bg-card hover:-translate-y-0.5 transition-all duration-200"
                     >
                       <Icon className="w-4 h-4" />
-                    </motion.a>
+                    </a>
                   ))}
                 </div>
               </div>
+
+              {/* Metrics strip */}
+              <div className="hero-reveal grid grid-cols-3 gap-4 sm:gap-8 pt-6 mt-2 border-t border-border/70 max-w-lg">
+                {metrics.map((m) => (
+                  <div key={m.label}>
+                    <p className="font-display text-2xl md:text-3xl font-bold tracking-tight text-foreground">
+                      {m.value}
+                    </p>
+                    <p className="text-[11px] md:text-xs text-muted-foreground mt-0.5">
+                      {m.label}
+                    </p>
+                  </div>
+                ))}
+              </div>
             </div>
 
-            {/* Photo - first on mobile, right on desktop */}
-            <div className="order-1 md:order-2 md:col-span-5 flex justify-center">
-              <div className="hero-image relative w-full max-w-[320px] md:max-w-[440px]">
-                <motion.div
-                  whileHover={{ scale: 1.02 }}
-                  transition={{ type: "spring", stiffness: 200, damping: 20 }}
-                  className="relative aspect-[3/4] rounded-lg overflow-hidden"
-                >
+            {/* ── Right Column: Seamless Blended Portrait ── */}
+            <div className="order-1 lg:order-2 lg:col-span-5 flex justify-center">
+              <div className="hero-portrait relative w-full max-w-[340px] sm:max-w-[400px] lg:max-w-[460px]">
+                {/* Soft borderless ambient halo directly on the page canvas */}
+                <div
+                  className="absolute top-[12%] left-1/2 -translate-x-1/2 w-[85%] aspect-square rounded-full bg-radial from-foreground/[0.08] dark:from-white/[0.09] via-transparent to-transparent blur-3xl pointer-events-none"
+                  aria-hidden="true"
+                />
+
+                {/* Borderless transparent cutout blended straight into the background */}
+                <div className="relative aspect-[3/4] w-full flex items-end justify-center select-none">
                   <Image
                     src={heroPhoto}
                     alt="Bhathiya Lakshan, Full Stack Software Engineer in Sri Lanka"
                     fill
-                    sizes="(max-width: 767px) 320px, 440px"
-                    placeholder="blur"
+                    sizes="(max-width: 767px) 340px, 460px"
                     preload
-                    className="object-cover object-top"
+                    className="object-contain object-bottom drop-shadow-[0_20px_35px_rgba(0,0,0,0.14)] dark:drop-shadow-[0_24px_40px_rgba(0,0,0,0.55)]"
                   />
-                </motion.div>
 
-                <div className="flex items-center justify-center gap-2 md:gap-3 mt-3 md:mt-5">
-                  <span className={badgeClass}>
-                    <IconBriefcase className="w-3 h-3 text-primary shrink-0" />
+                  {/* Smooth bottom gradient dissolve into the page background */}
+                  <div
+                    className="absolute inset-x-0 bottom-0 h-32 bg-linear-to-t from-background via-background/80 to-transparent pointer-events-none z-10"
+                    aria-hidden="true"
+                  />
+                </div>
+
+                {/* Minimal floating credential row below the fade */}
+                <div className="relative z-20 -mt-5 flex items-center justify-center gap-3">
+                  <span className="inline-flex items-center gap-1.5 rounded-full border border-border/70 bg-background/80 backdrop-blur-md px-3.5 py-1.5 text-xs font-medium text-foreground shadow-2xs">
+                    <IconBriefcase className="w-3.5 h-3.5 text-muted-foreground shrink-0" />
                     Software Engineer
                   </span>
-                  <span className={badgeClass}>
-                    <IconMapPin className="w-3 h-3 text-primary shrink-0" />
+                  <span className="inline-flex items-center gap-1.5 rounded-full border border-border/70 bg-background/80 backdrop-blur-md px-3.5 py-1.5 font-mono text-[11px] text-muted-foreground shadow-2xs">
+                    <IconMapPin className="w-3.5 h-3.5 shrink-0" />
                     Sri Lanka
                   </span>
                 </div>
@@ -225,18 +260,18 @@ export function HeroSection() {
 
       {/* Scroll indicator - desktop only */}
       <motion.div
-        style={{ opacity }}
-        className="absolute bottom-10 left-1/2 -translate-x-1/2 hidden md:flex flex-col items-center gap-2 z-20"
+        style={{ opacity: scrollIndicatorOpacity }}
+        className="absolute bottom-7 left-1/2 -translate-x-1/2 hidden lg:flex flex-col items-center gap-2 z-20"
         aria-hidden="true"
       >
-        <span className="text-[10px] font-medium tracking-widest text-muted-foreground/50 uppercase">
+        <span className="font-mono text-[10px] font-medium tracking-widest text-muted-foreground/60 uppercase">
           Scroll
         </span>
-        <div className="w-5 h-8 border border-border rounded-full flex justify-center p-1">
+        <div className="w-4 h-7 border border-border rounded-full flex justify-center p-1">
           <motion.div
             animate={{ y: [0, 8, 0] }}
             transition={{ duration: 1.6, repeat: Infinity, ease: "easeInOut" }}
-            className="w-1 h-1 bg-primary rounded-full"
+            className="w-1 h-1.5 bg-foreground/60 rounded-full"
           />
         </div>
       </motion.div>

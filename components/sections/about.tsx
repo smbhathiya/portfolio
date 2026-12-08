@@ -18,31 +18,32 @@ interface JourneyEntry {
   description: string;
 }
 
+const focusAreas = [
+  "Full-Stack Architecture",
+  "Enterprise LMS & Payroll",
+  "Cloud & Infrastructure",
+  "API & Database Design",
+];
+
 export function AboutSection() {
   const sectionRef = useRef<HTMLElement>(null);
 
   useGSAP(
     () => {
-      gsap.set(".about-header", { opacity: 0, y: 24 });
-      gsap.set(".about-category-title", { opacity: 0, x: -16 });
-      gsap.set(".about-row", { opacity: 0, y: 20 });
+      gsap.set(".about-header", { opacity: 0, y: 20 });
+      gsap.set(".about-row", { opacity: 0, y: 18 });
 
       ScrollTrigger.create({
         trigger: ".about-header",
-        start: "top 82%",
+        start: "top 84%",
         onEnter: () => {
-          gsap.to(".about-header", { opacity: 1, y: 0, duration: 0.6, ease: "power3.out" });
+          gsap.to(".about-header", {
+            opacity: 1,
+            y: 0,
+            duration: 0.6,
+            ease: "power3.out",
+          });
         },
-      });
-
-      document.querySelectorAll(".about-category-title").forEach((el) => {
-        ScrollTrigger.create({
-          trigger: el,
-          start: "top 85%",
-          onEnter: () => {
-            gsap.to(el, { opacity: 1, x: 0, duration: 0.5, ease: "power3.out" });
-          },
-        });
       });
 
       document.querySelectorAll(".about-row").forEach((el, i) => {
@@ -50,7 +51,13 @@ export function AboutSection() {
           trigger: el,
           start: "top 90%",
           onEnter: () => {
-            gsap.to(el, { opacity: 1, y: 0, duration: 0.5, delay: (i % 4) * 0.05, ease: "power3.out" });
+            gsap.to(el, {
+              opacity: 1,
+              y: 0,
+              duration: 0.5,
+              delay: (i % 3) * 0.06,
+              ease: "power3.out",
+            });
           },
         });
       });
@@ -59,65 +66,158 @@ export function AboutSection() {
   );
 
   return (
-    <section id="about" ref={sectionRef} className="py-24 md:py-32">
-      <div className="container px-4 md:px-6 max-w-5xl mx-auto">
-        <div className="about-header mb-16 md:mb-20">
-          <p className="text-xs md:text-sm font-semibold tracking-widest text-primary uppercase mb-3">About</p>
-          <h2 className="text-5xl md:text-6xl font-bold tracking-tight">Professional Journey</h2>
-        </div>
+    <section
+      id="about"
+      ref={sectionRef}
+      className="py-24 md:py-32 border-t border-border/60"
+    >
+      <div className="container px-5 md:px-8 max-w-7xl mx-auto">
+        <div className="grid grid-cols-1 lg:grid-cols-12 gap-12 lg:gap-16 items-start">
+          {/* Left sticky intro column */}
+          <div className="about-header lg:col-span-4 lg:sticky lg:top-28 space-y-6">
+            <div className="space-y-3">
+              <p className="font-mono text-xs font-medium tracking-widest text-muted-foreground uppercase">
+                01 / Background
+              </p>
+              <h2 className="font-display text-3xl sm:text-4xl md:text-5xl font-bold tracking-tight leading-[1.08]">
+                Professional Journey
+              </h2>
+            </div>
 
-        <div className="space-y-16 md:space-y-20">
-          <JourneyGroup icon={IconBriefcase} label="Experience" entries={workExperience} />
-          <div className="border-t border-border" />
-          <JourneyGroup icon={IconSchool} label="Education" entries={education} />
+            <p className="text-sm md:text-base text-muted-foreground leading-relaxed">
+              Focused on shipping reliable production software — from internal
+              enterprise platforms and payment integrations to scalable web
+              applications built with clean architecture.
+            </p>
+
+            <div className="flex flex-wrap gap-2 pt-2">
+              {focusAreas.map((area) => (
+                <span
+                  key={area}
+                  className="font-mono text-[11px] text-foreground/80 bg-card border border-border/80 px-2.5 py-1 rounded-md"
+                >
+                  {area}
+                </span>
+              ))}
+            </div>
+          </div>
+
+          {/* Right timeline column */}
+          <div className="lg:col-span-8 space-y-16">
+            {/* Experience */}
+            <div>
+              <div className="flex items-center gap-2.5 mb-7">
+                <div className="h-8 w-8 rounded-lg border border-border/80 bg-card flex items-center justify-center text-foreground/80">
+                  <IconBriefcase className="h-4 w-4" />
+                </div>
+                <h3 className="font-display text-sm font-semibold tracking-wider uppercase text-foreground">
+                  Experience
+                </h3>
+              </div>
+
+              <div className="relative pl-6 border-l border-border/80 space-y-5">
+                {workExperience.map((entry, idx) => {
+                  const isCurrent = entry.duration
+                    .toLowerCase()
+                    .includes("present");
+                  return (
+                    <TimelineCard
+                      key={idx}
+                      entry={entry}
+                      isCurrent={isCurrent}
+                    />
+                  );
+                })}
+              </div>
+            </div>
+
+            {/* Education */}
+            <div>
+              <div className="flex items-center gap-2.5 mb-7">
+                <div className="h-8 w-8 rounded-lg border border-border/80 bg-card flex items-center justify-center text-foreground/80">
+                  <IconSchool className="h-4 w-4" />
+                </div>
+                <h3 className="font-display text-sm font-semibold tracking-wider uppercase text-foreground">
+                  Education
+                </h3>
+              </div>
+
+              <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                {education.map((entry, idx) => (
+                  <div
+                    key={idx}
+                    className="about-row group rounded-xl border border-border/80 bg-card/80 p-5 md:p-6 transition-all duration-300 hover:border-foreground/25 hover:shadow-sm"
+                  >
+                    <span className="font-mono text-[11px] font-medium text-muted-foreground">
+                      {entry.duration}
+                    </span>
+                    <h4 className="font-display text-base md:text-lg font-semibold tracking-tight mt-2 mb-1 text-foreground">
+                      {entry.title}
+                    </h4>
+                    <p className="text-xs font-medium text-muted-foreground mb-3">
+                      {entry.institution}
+                    </p>
+                    <p className="text-sm text-muted-foreground/90 leading-relaxed">
+                      {entry.description}
+                    </p>
+                  </div>
+                ))}
+              </div>
+            </div>
+          </div>
         </div>
       </div>
     </section>
   );
 }
 
-function JourneyGroup({
-  icon: Icon,
-  label,
-  entries,
+function TimelineCard({
+  entry,
+  isCurrent,
 }: {
-  icon: React.ComponentType<{ className?: string }>;
-  label: string;
-  entries: JourneyEntry[];
+  entry: JourneyEntry;
+  isCurrent: boolean;
 }) {
   return (
-    <div>
-      <div className="about-category-title flex items-center gap-2.5 mb-8 md:mb-10">
-        <Icon className="h-4 w-4 text-muted-foreground" />
-        <h3 className="text-sm font-semibold tracking-widest uppercase text-muted-foreground">{label}</h3>
-      </div>
-
-      <div className="space-y-4">
-        {entries.map((entry, idx) => (
-          <JourneyRow key={idx} entry={entry} />
-        ))}
-      </div>
-    </div>
-  );
-}
-
-function JourneyRow({ entry }: { entry: JourneyEntry }) {
-  return (
-    <div className="about-row group grid grid-cols-1 md:grid-cols-[160px_1fr] gap-1.5 md:gap-8 rounded-lg glass p-6 transition-all duration-300 hover:-translate-y-0.5 hover:border-primary/30">
-      <span className="text-xs font-semibold tracking-wide text-muted-foreground uppercase transition-colors duration-300 group-hover:text-foreground">
-        {entry.duration}
+    <div className="about-row relative group rounded-xl border border-border/80 bg-card/80 p-5 md:p-6 transition-all duration-300 hover:border-foreground/25 hover:shadow-sm">
+      {/* Timeline node on the vertical rail */}
+      <span
+        className="absolute -left-[29px] top-7 flex h-2.5 w-2.5 items-center justify-center"
+        aria-hidden="true"
+      >
+        {isCurrent && (
+          <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-status opacity-70" />
+        )}
+        <span
+          className={`relative inline-flex h-2.5 w-2.5 rounded-full border-2 border-background ${
+            isCurrent ? "bg-status" : "bg-muted-foreground/50"
+          }`}
+        />
       </span>
 
-      <div>
-        <h4 className="text-lg font-semibold tracking-tight mb-1 transition-colors duration-300 group-hover:text-primary">
-          {entry.title}
-        </h4>
-        <p className="text-sm font-medium text-muted-foreground mb-2.5">
-          {entry.company || entry.institution}
-          {entry.location && <span className="opacity-70"> · {entry.location}</span>}
-        </p>
-        <p className="text-sm text-muted-foreground/80 leading-relaxed">{entry.description}</p>
+      <div className="flex flex-wrap items-center justify-between gap-2 mb-2">
+        <span className="font-mono text-[11px] font-medium text-muted-foreground">
+          {entry.duration}
+        </span>
+        {isCurrent && (
+          <span className="font-mono text-[10px] font-medium uppercase tracking-wider text-status bg-status/10 border border-status/20 px-2 py-0.5 rounded-full">
+            Current
+          </span>
+        )}
       </div>
+
+      <h4 className="font-display text-lg font-semibold tracking-tight text-foreground">
+        {entry.title}
+      </h4>
+      <p className="text-sm font-medium text-muted-foreground mt-0.5 mb-3">
+        {entry.company || entry.institution}
+        {entry.location && (
+          <span className="opacity-70"> · {entry.location}</span>
+        )}
+      </p>
+      <p className="text-sm text-muted-foreground/90 leading-relaxed">
+        {entry.description}
+      </p>
     </div>
   );
 }

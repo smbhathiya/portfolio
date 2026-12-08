@@ -2,7 +2,6 @@
 
 import Link from "next/link";
 import Image from "next/image";
-import { motion, useMotionValue, useSpring, useTransform } from "framer-motion";
 import {
   IconBrandGithub,
   IconExternalLink,
@@ -11,169 +10,110 @@ import {
 import type { Project } from "@/data/projects";
 
 export function ProjectCard({ project }: { project: Project }) {
-  const x = useMotionValue(0);
-  const y = useMotionValue(0);
-
-  const mouseXSpring = useSpring(x, { stiffness: 200, damping: 30 });
-  const mouseYSpring = useSpring(y, { stiffness: 200, damping: 30 });
-
-  const rotateX = useTransform(mouseYSpring, [-0.5, 0.5], ["8deg", "-8deg"]);
-  const rotateY = useTransform(mouseXSpring, [-0.5, 0.5], ["-8deg", "8deg"]);
-  const glareX = useTransform(mouseXSpring, [-0.5, 0.5], ["0%", "100%"]);
-  const glareY = useTransform(mouseYSpring, [-0.5, 0.5], ["0%", "100%"]);
-
-  const handleMouseMove = (e: React.MouseEvent<HTMLDivElement>) => {
-    const rect = e.currentTarget.getBoundingClientRect();
-    const width = rect.width;
-    const height = rect.height;
-    const mouseX = e.clientX - rect.left;
-    const mouseY = e.clientY - rect.top;
-    x.set(mouseX / width - 0.5);
-    y.set(mouseY / height - 0.5);
-  };
-
-  const handleMouseLeave = () => {
-    x.set(0);
-    y.set(0);
-  };
-
   const caseStudyHref = `/projects/${project.slug}`;
+  const visibleTags = (project.tag ?? []).filter((t) => t !== "All").slice(0, 4);
 
   return (
-    <div style={{ perspective: 1200 }} className="project-card h-full">
-      <motion.div
-        style={{ rotateX, rotateY, transformStyle: "preserve-3d" }}
-        onMouseMove={handleMouseMove}
-        onMouseLeave={handleMouseLeave}
-        whileHover={{ scale: 1.03 }}
-        transition={{ type: "spring", stiffness: 400, damping: 30 }}
-        className="group relative flex flex-col h-full rounded-lg overflow-hidden glass hover:border-primary/30 hover:shadow-[0_32px_80px_-16px_rgba(0,0,0,0.2)] dark:hover:shadow-[0_32px_80px_-16px_rgba(255,255,255,0.08)] transition-colors duration-300 transform-gpu will-change-transform"
-      >
-        {/* Dynamic Interactive Glare */}
-        <motion.div
-          className="absolute inset-0 z-30 pointer-events-none opacity-0 group-hover:opacity-100 transition-opacity duration-300 mix-blend-overlay"
-          style={{
-            background:
-              "radial-gradient(circle at center, rgba(255,255,255,0.05) 0%, transparent 60%)",
-            left: glareX,
-            top: glareY,
-            transform: "translate(-50%, -50%)",
-            width: "200%",
-            height: "200%",
-          }}
-        />
+    <article className="project-card group relative flex flex-col h-full rounded-2xl overflow-hidden border border-border/80 bg-card/85 hover:border-foreground/25 hover:-translate-y-1 hover:shadow-md transition-all duration-300">
+      {/* Preview image */}
+      <div className="relative aspect-[16/10] overflow-hidden bg-muted border-b border-border/60">
+        <Link href={caseStudyHref} className="absolute inset-0 z-0 block">
+          <Image
+            src={project.images[0]}
+            alt={`${project.title}${project.tagline ? ` - ${project.tagline}` : ""} screenshot`}
+            fill
+            sizes="(max-width: 767px) 100vw, (max-width: 1024px) 50vw, 33vw"
+            className="object-cover object-top transition-transform duration-500 ease-out group-hover:scale-[1.04]"
+          />
+          <div className="absolute inset-0 bg-linear-to-t from-background/40 via-transparent to-transparent opacity-60 group-hover:opacity-30 transition-opacity duration-300 pointer-events-none" />
+        </Link>
 
-        {/* Subtle top gradient stripe on hover */}
-        <div className="absolute top-0 left-0 right-0 h-[2px] bg-linear-to-r from-transparent via-primary/50 to-transparent opacity-0 group-hover:opacity-100 transition-opacity duration-500 z-20" />
-
-        {/* Image - links to the case study page */}
-        <div
-          className="relative aspect-[16/10] overflow-hidden bg-muted"
-          style={{ transform: "translateZ(30px)" }}
-        >
-          <Link href={caseStudyHref} className="absolute inset-0 z-0 block">
-            <Image
-              src={project.images[0]}
-              alt={`${project.title}${project.tagline ? ` - ${project.tagline}` : ""} screenshot`}
-              fill
-              sizes="(max-width: 767px) 100vw, (max-width: 1024px) 50vw, 33vw"
-              className="object-cover transition-transform duration-700 ease-out group-hover:scale-[1.08]"
-            />
-            <div className="absolute inset-0 bg-linear-to-t from-background/80 via-transparent to-transparent pointer-events-none" />
-          </Link>
-
-          {/* Quick action links on image hover */}
-          <div
-            className="absolute top-3 right-3 flex gap-2 z-10 opacity-0 group-hover:opacity-100 transition-all duration-300 translate-y-1 group-hover:translate-y-0"
-            style={{ transform: "translateZ(40px)" }}
-          >
-            {project.gitUrl && (
-              <a
-                href={project.gitUrl}
-                target="_blank"
-                rel="noopener noreferrer"
-                className="w-8 h-8 flex items-center justify-center rounded-lg glass text-muted-foreground hover:text-primary hover:border-primary/40 transition-colors"
-                aria-label="Source code"
-              >
-                <IconBrandGithub className="w-4 h-4" />
-              </a>
-            )}
-            {project.previewUrl && project.previewUrl !== "#" && (
-              <a
-                href={project.previewUrl}
-                target="_blank"
-                rel="noopener noreferrer"
-                className="w-8 h-8 flex items-center justify-center rounded-lg glass text-muted-foreground hover:text-primary hover:border-primary/40 transition-colors"
-                aria-label="Live demo"
-              >
-                <IconExternalLink className="w-4 h-4" />
-              </a>
-            )}
-          </div>
-        </div>
-
-        {/* Content */}
-        <div
-          className="p-5 flex flex-col grow relative z-10"
-          style={{ transform: "translateZ(20px)" }}
-        >
-          <Link href={caseStudyHref}>
-            <h3 className="text-base md:text-[17px] font-semibold tracking-tight mb-2 group-hover:text-primary transition-colors duration-300">
-              {project.title}
-            </h3>
-          </Link>
-
-          <p className="text-sm text-muted-foreground leading-relaxed grow mb-4">
-            {project.description}
-          </p>
-
-          {project.tag && project.tag.length > 0 && (
-            <div className="flex flex-wrap gap-1.5 mb-4">
-              {project.tag.slice(0, 4).map((t: string) => (
-                <span
-                  key={t}
-                  className="text-[11px] font-semibold text-foreground/70 bg-foreground/5 border border-foreground/10 px-2 py-0.5 rounded-md"
-                >
-                  {t}
-                </span>
-              ))}
-            </div>
-          )}
-
-          {/* Bottom links row */}
-          <div className="flex items-center gap-4 pt-3 border-t border-border/50">
-            {project.gitUrl && (
-              <a
-                href={project.gitUrl}
-                target="_blank"
-                rel="noopener noreferrer"
-                className="flex items-center gap-1.5 text-xs font-semibold text-muted-foreground hover:text-primary transition-colors duration-200"
-              >
-                <IconBrandGithub className="h-3.5 w-3.5" />
-                Source
-              </a>
-            )}
-            {project.previewUrl && project.previewUrl !== "#" && (
-              <a
-                href={project.previewUrl}
-                target="_blank"
-                rel="noopener noreferrer"
-                className="flex items-center gap-1.5 text-xs font-semibold text-muted-foreground hover:text-primary transition-colors duration-200"
-              >
-                <IconExternalLink className="h-3.5 w-3.5" />
-                Live Demo
-              </a>
-            )}
-            <Link
-              href={caseStudyHref}
-              className="ml-auto"
-              aria-label={`View case study for ${project.title}`}
+        {/* Quick external links */}
+        <div className="absolute top-3 right-3 flex gap-1.5 z-10 opacity-0 group-hover:opacity-100 translate-y-1 group-hover:translate-y-0 transition-all duration-200">
+          {project.gitUrl && (
+            <a
+              href={project.gitUrl}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="w-8 h-8 flex items-center justify-center rounded-full bg-background/85 backdrop-blur-md border border-border/80 text-foreground/80 hover:text-foreground hover:border-foreground/30 transition-colors"
+              aria-label="Source code"
             >
-              <IconArrowUpRight className="w-4 h-4 text-muted-foreground/30 group-hover:text-primary/50 transition-colors duration-300" />
-            </Link>
-          </div>
+              <IconBrandGithub className="w-4 h-4" />
+            </a>
+          )}
+          {project.previewUrl && project.previewUrl !== "#" && (
+            <a
+              href={project.previewUrl}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="w-8 h-8 flex items-center justify-center rounded-full bg-background/85 backdrop-blur-md border border-border/80 text-foreground/80 hover:text-foreground hover:border-foreground/30 transition-colors"
+              aria-label="Live demo"
+            >
+              <IconExternalLink className="w-4 h-4" />
+            </a>
+          )}
         </div>
-      </motion.div>
-    </div>
+      </div>
+
+      {/* Content */}
+      <div className="p-5 md:p-6 flex flex-col grow">
+        <Link href={caseStudyHref} className="group/title">
+          <h3 className="font-display text-lg font-semibold tracking-tight text-foreground group-hover/title:text-foreground/80 transition-colors mb-2 flex items-start justify-between gap-2">
+            <span>{project.title}</span>
+            <IconArrowUpRight className="w-4 h-4 mt-1 shrink-0 text-muted-foreground/60 group-hover:text-foreground group-hover:translate-x-0.5 group-hover:-translate-y-0.5 transition-all duration-200" />
+          </h3>
+        </Link>
+
+        <p className="text-sm text-muted-foreground leading-relaxed grow mb-5 line-clamp-3">
+          {project.description}
+        </p>
+
+        {visibleTags.length > 0 && (
+          <div className="flex flex-wrap gap-1.5 mb-5">
+            {visibleTags.map((t) => (
+              <span
+                key={t}
+                className="font-mono text-[11px] font-medium text-muted-foreground bg-secondary/80 border border-border/70 px-2 py-0.5 rounded-md"
+              >
+                {t}
+              </span>
+            ))}
+          </div>
+        )}
+
+        {/* Footer links */}
+        <div className="flex items-center gap-4 pt-3.5 border-t border-border/60">
+          {project.gitUrl && (
+            <a
+              href={project.gitUrl}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="inline-flex items-center gap-1.5 text-xs font-medium text-muted-foreground hover:text-foreground transition-colors"
+            >
+              <IconBrandGithub className="h-3.5 w-3.5" />
+              Source
+            </a>
+          )}
+          {project.previewUrl && project.previewUrl !== "#" && (
+            <a
+              href={project.previewUrl}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="inline-flex items-center gap-1.5 text-xs font-medium text-muted-foreground hover:text-foreground transition-colors"
+            >
+              <IconExternalLink className="h-3.5 w-3.5" />
+              Live Demo
+            </a>
+          )}
+          <Link
+            href={caseStudyHref}
+            className="ml-auto inline-flex items-center gap-1 text-xs font-medium text-foreground/80 hover:text-foreground transition-colors"
+          >
+            Case Study
+            <IconArrowUpRight className="w-3.5 h-3.5" />
+          </Link>
+        </div>
+      </div>
+    </article>
   );
 }

@@ -131,22 +131,26 @@ export default async function ProjectDetailPage({ params }: Props) {
               {tags.map((t) => (
                 <span
                   key={t}
-                  className="text-[11px] font-semibold text-foreground/70 bg-foreground/5 border border-foreground/10 px-2 py-0.5 rounded-md"
+                  className="font-mono text-[11px] font-medium text-muted-foreground bg-secondary/80 border border-border/70 px-2.5 py-0.5 rounded-md"
                 >
                   {t}
                 </span>
               ))}
             </div>
           )}
-          <h1 className="text-4xl md:text-5xl font-bold tracking-tight">{project.title}</h1>
+          <h1 className="font-display text-4xl md:text-5xl font-bold tracking-tight">
+            {project.title}
+          </h1>
           {project.tagline && (
-            <p className="mt-3 text-lg md:text-xl text-muted-foreground">{project.tagline}</p>
+            <p className="mt-3 text-lg md:text-xl text-muted-foreground">
+              {project.tagline}
+            </p>
           )}
         </header>
 
         {/* Hero image */}
-        <div className="rounded-lg glass p-1.5 mb-10">
-          <div className="relative aspect-[16/10] rounded-md overflow-hidden bg-muted">
+        <div className="rounded-2xl border border-border/80 bg-card/80 p-2 mb-8 shadow-sm">
+          <div className="relative aspect-[16/10] rounded-xl overflow-hidden bg-muted">
             <Image
               src={project.images[0]}
               alt={`${project.title} - ${project.tagline ?? "project"} homepage screenshot`}
@@ -166,7 +170,7 @@ export default async function ProjectDetailPage({ params }: Props) {
               href={project.previewUrl}
               target="_blank"
               rel="noopener"
-              className="inline-flex items-center gap-2 text-sm font-semibold text-primary-foreground bg-primary px-5 py-2.5 rounded-lg hover:bg-primary/90 transition-colors duration-200"
+              className="inline-flex items-center gap-2 text-sm font-medium text-primary-foreground bg-primary px-5 py-2.5 rounded-full hover:bg-primary/90 transition-colors duration-200"
             >
               <IconExternalLink className="w-4 h-4" />
               Visit {project.title}
@@ -177,7 +181,7 @@ export default async function ProjectDetailPage({ params }: Props) {
               href={project.gitUrl}
               target="_blank"
               rel="noopener"
-              className="inline-flex items-center gap-2 text-sm font-semibold glass px-5 py-2.5 rounded-lg hover:border-primary/30 transition-colors duration-200"
+              className="inline-flex items-center gap-2 text-sm font-medium border border-border/80 bg-card/80 px-5 py-2.5 rounded-full hover:border-foreground/30 hover:bg-accent transition-colors duration-200"
             >
               <IconBrandGithub className="w-4 h-4" />
               Source Code
@@ -188,7 +192,7 @@ export default async function ProjectDetailPage({ params }: Props) {
         <div className="space-y-12">
           {/* Overview */}
           <section>
-            <h2 className="text-xs font-bold uppercase tracking-widest text-muted-foreground mb-3">
+            <h2 className="font-mono text-xs font-medium uppercase tracking-widest text-muted-foreground mb-3">
               Overview
             </h2>
             <p className="text-base md:text-lg text-muted-foreground leading-relaxed">
@@ -198,13 +202,19 @@ export default async function ProjectDetailPage({ params }: Props) {
 
           {project.features && project.features.length > 0 && (
             <section>
-              <h2 className="text-xs font-bold uppercase tracking-widest text-muted-foreground mb-4">
+              <h2 className="font-mono text-xs font-medium uppercase tracking-widest text-muted-foreground mb-4">
                 Key Features
               </h2>
               <ul className="grid sm:grid-cols-2 gap-3">
                 {project.features.map((f) => (
-                  <li key={f} className="flex items-start gap-3 rounded-lg glass-subtle p-4 text-sm">
-                    <IconCheck className="w-4 h-4 mt-0.5 shrink-0 text-primary" aria-hidden="true" />
+                  <li
+                    key={f}
+                    className="flex items-start gap-3 rounded-xl border border-border/80 bg-card/70 p-4 text-sm"
+                  >
+                    <IconCheck
+                      className="w-4 h-4 mt-0.5 shrink-0 text-status"
+                      aria-hidden="true"
+                    />
                     {f}
                   </li>
                 ))}
@@ -214,12 +224,15 @@ export default async function ProjectDetailPage({ params }: Props) {
 
           {project.stack && project.stack.length > 0 && (
             <section>
-              <h2 className="text-xs font-bold uppercase tracking-widest text-muted-foreground mb-4">
+              <h2 className="font-mono text-xs font-medium uppercase tracking-widest text-muted-foreground mb-4">
                 Built With
               </h2>
               <ul className="flex flex-wrap gap-2">
                 {project.stack.map((s) => (
-                  <li key={s} className="text-sm font-medium glass-subtle px-3 py-1.5 rounded-lg">
+                  <li
+                    key={s}
+                    className="font-mono text-xs font-medium border border-border/80 bg-card/70 px-3 py-1.5 rounded-lg"
+                  >
                     {s}
                   </li>
                 ))}
