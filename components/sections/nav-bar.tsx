@@ -20,7 +20,15 @@ import {
   IconLayoutGrid,
   IconMail,
   IconArrowUpRight,
+  IconSnowflake,
+  IconSparkles,
+  IconSunHigh,
+  IconFlame,
+  IconMoonStars,
+  IconFlag,
+  IconFlower,
 } from "@tabler/icons-react";
+import { useSeasonal } from "@/components/ui/seasonal-snow";
 
 const navItems = [
   { href: "#home", label: "Home", icon: IconHome2 },
@@ -35,6 +43,7 @@ const NAVBAR_HEIGHT = 76;
 export function NavBar() {
   const pathname = usePathname();
   const isHome = pathname === "/";
+  const { season, isWinter, snowEnabled, toggleSnow } = useSeasonal();
   const [activeSection, setActiveSection] = useState("#home");
   const [scrolled, setScrolled] = useState(false);
 
@@ -188,6 +197,53 @@ export function NavBar() {
                 <IconArrowUpRight className="w-3.5 h-3.5" />
               </a>
             </Button>
+
+            {isWinter && season && (
+              <button
+                type="button"
+                onClick={toggleSnow}
+                aria-label={
+                  snowEnabled
+                    ? "Disable seasonal effects"
+                    : "Enable seasonal effects"
+                }
+                title={`Seasonal theme (${season}): ${snowEnabled ? "On" : "Off"}`}
+                className={cn(
+                  "h-8 w-8 sm:h-9 sm:w-9 rounded-full border flex items-center justify-center transition-all duration-200 cursor-pointer",
+                  snowEnabled
+                    ? season === "avurudu"
+                      ? "border-orange-400/45 bg-orange-400/12 text-orange-500 dark:text-amber-300"
+                      : season === "new-year"
+                        ? "border-violet-400/45 bg-violet-400/12 text-violet-500 dark:text-violet-300"
+                        : season === "vesak"
+                          ? "border-yellow-400/45 bg-yellow-400/12 text-yellow-600 dark:text-yellow-200"
+                          : season === "deepavali"
+                            ? "border-fuchsia-400/45 bg-fuchsia-400/12 text-fuchsia-500 dark:text-fuchsia-300"
+                            : season === "eid"
+                              ? "border-emerald-400/45 bg-emerald-400/12 text-emerald-600 dark:text-emerald-300"
+                              : season === "independence"
+                                ? "border-red-400/45 bg-red-400/12 text-red-500 dark:text-red-300"
+                                : "border-sky-400/40 bg-sky-400/10 text-sky-500 dark:text-sky-300"
+                    : "border-border/70 bg-card/60 text-muted-foreground hover:text-foreground hover:bg-accent",
+                )}
+              >
+                {season === "avurudu" ? (
+                  <IconSunHigh className="h-4 w-4" />
+                ) : season === "new-year" ? (
+                  <IconSparkles className="h-4 w-4" />
+                ) : season === "vesak" ? (
+                  <IconFlower className="h-4 w-4" />
+                ) : season === "deepavali" ? (
+                  <IconFlame className="h-4 w-4" />
+                ) : season === "eid" ? (
+                  <IconMoonStars className="h-4 w-4" />
+                ) : season === "independence" ? (
+                  <IconFlag className="h-4 w-4" />
+                ) : (
+                  <IconSnowflake className="h-4 w-4" />
+                )}
+              </button>
+            )}
 
             <ModeToggle
               className="h-8 w-8 sm:h-9 sm:w-9 rounded-full border border-border/70 bg-card/60 hover:bg-accent transition-colors"

@@ -5,6 +5,7 @@ import { ThemeProvider } from "@/components/theme-provider";
 import { BackgroundGlow } from "@/components/ui/background-glow";
 import { PageLoader } from "@/components/ui/page-loader";
 import { ScrollProgress } from "@/components/ui/scroll-progress";
+import { SeasonalProvider } from "@/components/ui/seasonal-snow";
 import { NavBar } from "@/components/sections/nav-bar";
 import { Footer } from "@/components/sections/footer";
 import { JsonLd } from "@/components/json-ld";
@@ -233,14 +234,16 @@ export default function RootLayout({
           enableSystem
           disableTransitionOnChange
         >
-          <PageLoader />
-          <ScrollProgress />
-          <BackgroundGlow />
-          <div className="min-h-screen flex flex-col">
-            <NavBar />
-            {children}
-            <Footer />
-          </div>
+          <SeasonalProvider>
+            <PageLoader />
+            <ScrollProgress />
+            <BackgroundGlow />
+            <div className="min-h-screen flex flex-col">
+              <NavBar />
+              {children}
+              <Footer />
+            </div>
+          </SeasonalProvider>
         </ThemeProvider>
       </body>
     </html>

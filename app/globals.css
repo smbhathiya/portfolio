@@ -286,3 +286,531 @@
     animation: none;
   }
 }
+
+/* ── Default Frosted Glass Cards & Bars (Year-Round Signature Look) ── */
+[class*="bg-card/"] {
+  background-color: color-mix(in srgb, var(--card) 62%, oklch(0.96 0.015 235) 10%);
+  background-image: linear-gradient(
+    135deg,
+    rgb(255 255 255 / 0.52) 0%,
+    rgb(220 238 255 / 0.14) 45%,
+    rgb(200 228 255 / 0.06) 100%
+  );
+  backdrop-filter: blur(20px) saturate(160%);
+  border-color: color-mix(in srgb, oklch(0.82 0.04 235) 35%, var(--border));
+  box-shadow:
+    inset 0 1px 0 0 rgb(255 255 255 / 0.78),
+    inset 1px 0 0 0 rgb(255 255 255 / 0.42),
+    0 10px 30px -12px rgb(15 40 75 / 0.08);
+}
+
+.dark [class*="bg-card/"] {
+  background-color: color-mix(in srgb, var(--card) 56%, oklch(0.24 0.03 240) 16%);
+  background-image: linear-gradient(
+    135deg,
+    rgb(225 242 255 / 0.09) 0%,
+    rgb(190 224 255 / 0.025) 45%,
+    rgb(170 212 255 / 0.045) 100%
+  );
+  backdrop-filter: blur(20px) saturate(155%);
+  border-color: rgb(205 230 255 / 0.14);
+  box-shadow:
+    inset 0 1px 0 0 rgb(228 244 255 / 0.18),
+    inset 1px 0 0 0 rgb(215 236 255 / 0.07),
+    0 12px 34px -12px rgb(0 0 0 / 0.62);
+}
+
+/* ── Seasonal Winter / Christmas Snowfield & Crystalline Ice Frost ── */
+@keyframes winter-snow-fall {
+  0% {
+    background-position: 0 0, 40px 60px, 130px 270px;
+  }
+  100% {
+    background-position: 0 520px, 40px 420px, 130px 620px;
+  }
+}
+
+.winter-bg-snow {
+  background-image:
+    radial-gradient(2px 2px at 24px 36px, rgb(148 188 228 / 0.45) 50%, transparent 100%),
+    radial-gradient(1.5px 1.5px at 96px 120px, rgb(148 188 228 / 0.35) 50%, transparent 100%),
+    radial-gradient(2.5px 2.5px at 180px 72px, rgb(186 218 250 / 0.4) 50%, transparent 100%);
+  background-size: 240px 260px, 180px 180px, 320px 350px;
+  animation: winter-snow-fall 28s linear infinite;
+}
+
+.dark .winter-bg-snow {
+  background-image:
+    radial-gradient(2px 2px at 24px 36px, rgb(224 242 255 / 0.35) 50%, transparent 100%),
+    radial-gradient(1.5px 1.5px at 96px 120px, rgb(200 230 255 / 0.25) 50%, transparent 100%),
+    radial-gradient(2.5px 2.5px at 180px 72px, rgb(235 246 255 / 0.28) 50%, transparent 100%);
+}
+
+/* Frozen crystalline frost around all 4 corners & edges of the viewport */
+.winter-page-frost {
+  box-shadow:
+    inset 0 0 90px rgb(160 205 245 / 0.12),
+    inset 0 1px 0 rgb(255 255 255 / 0.45);
+  background-repeat: no-repeat;
+  background-position: top right, top left, bottom left, bottom right;
+  background-size:
+    min(340px, 48vw) auto,
+    min(300px, 44vw) auto,
+    min(320px, 46vw) auto,
+    min(280px, 42vw) auto;
+  background-image:
+    url("/frost-tr.png"),
+    url("/frost-tl.png"),
+    url("/frost-bl.png"),
+    url("/frost-br.png");
+  opacity: 0.36;
+}
+
+.dark .winter-page-frost {
+  box-shadow:
+    inset 0 0 110px rgb(145 205 255 / 0.08),
+    inset 0 1px 0 rgb(215 240 255 / 0.15);
+  opacity: 0.46;
+}
+
+/* Realistic frozen frost-crystal overlay around all 4 corners of every card when winter mode is active */
+[data-season="winter"] :is([class*="bg-card/"][class*="rounded-2xl"], [class*="bg-card/"][class*="rounded-xl"]) {
+  border-color: color-mix(in srgb, oklch(0.76 0.06 230) 48%, var(--border));
+}
+
+[data-season="winter"] :is([class*="bg-card/"][class*="rounded-2xl"], [class*="bg-card/"][class*="rounded-xl"]):not(.fixed) {
+  position: relative;
+}
+
+.dark[data-season="winter"] :is([class*="bg-card/"][class*="rounded-2xl"], [class*="bg-card/"][class*="rounded-xl"]) {
+  border-color: rgb(206 236 255 / 0.24);
+  box-shadow:
+    inset 0 1px 0 0 rgb(235 248 255 / 0.3),
+    inset 1px 0 0 0 rgb(220 242 255 / 0.12),
+    inset 0 -1px 0 0 rgb(200 230 255 / 0.08),
+    0 12px 36px -12px rgb(0 0 0 / 0.65);
+}
+
+[data-season="winter"] :is([class*="bg-card/"][class*="rounded-2xl"], [class*="bg-card/"][class*="rounded-xl"])::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  pointer-events: none;
+  z-index: 15;
+  opacity: 0.3;
+  background-repeat: no-repeat;
+  background-position: top right, top left, bottom left, bottom right;
+  background-size:
+    min(200px, 54%) auto,
+    min(175px, 48%) auto,
+    min(190px, 52%) auto,
+    min(165px, 46%) auto;
+  background-image:
+    url("/frost-tr.png"),
+    url("/frost-tl.png"),
+    url("/frost-bl.png"),
+    url("/frost-br.png");
+}
+
+.dark[data-season="winter"] :is([class*="bg-card/"][class*="rounded-2xl"], [class*="bg-card/"][class*="rounded-xl"])::after {
+  opacity: 0.38;
+  mix-blend-mode: screen;
+}
+
+/* ── Seasonal New Year Champagne-Gold Frosted Glass, Stardust & 4-Corner Sparkles ── */
+@keyframes new-year-dust-rise {
+  0% {
+    background-position: 0 520px, 40px 420px, 130px 620px;
+  }
+  100% {
+    background-position: 0 0, 40px 60px, 130px 270px;
+  }
+}
+
+.new-year-bg-dust {
+  background-image:
+    radial-gradient(2px 2px at 28px 40px, rgb(139 92 246 / 0.4) 50%, transparent 100%),
+    radial-gradient(1.5px 1.5px at 110px 130px, rgb(99 102 241 / 0.34) 50%, transparent 100%),
+    radial-gradient(2.5px 2.5px at 190px 80px, rgb(167 139 250 / 0.36) 50%, transparent 100%);
+  background-size: 240px 260px, 180px 180px, 320px 350px;
+  animation: new-year-dust-rise 30s linear infinite;
+}
+
+.dark .new-year-bg-dust {
+  background-image:
+    radial-gradient(2px 2px at 28px 40px, rgb(226 232 240 / 0.34) 50%, transparent 100%),
+    radial-gradient(1.5px 1.5px at 110px 130px, rgb(196 181 253 / 0.3) 50%, transparent 100%),
+    radial-gradient(2.5px 2.5px at 190px 80px, rgb(165 180 252 / 0.28) 50%, transparent 100%);
+}
+
+.new-year-page-glow {
+  box-shadow:
+    inset 0 0 110px rgb(139 92 246 / 0.1),
+    inset 0 1px 0 rgb(226 220 255 / 0.5);
+  background-repeat: no-repeat;
+  background-position: top right, top left, bottom left, bottom right;
+  background-size:
+    min(340px, 48vw) auto,
+    min(300px, 44vw) auto,
+    min(320px, 46vw) auto,
+    min(280px, 42vw) auto;
+  background-image:
+    url("/newyear-tr.png"),
+    url("/newyear-tl.png"),
+    url("/newyear-bl.png"),
+    url("/newyear-br.png");
+  opacity: 0.42;
+}
+
+.dark .new-year-page-glow {
+  box-shadow:
+    inset 0 0 130px rgb(139 92 246 / 0.1),
+    inset 0 1px 0 rgb(214 198 255 / 0.18);
+  opacity: 0.52;
+}
+
+[data-season="new-year"] :is([class*="bg-card/"][class*="rounded-2xl"], [class*="bg-card/"][class*="rounded-xl"]) {
+  border-color: color-mix(in srgb, oklch(0.72 0.12 285) 38%, var(--border));
+  box-shadow:
+    inset 0 1px 0 0 rgb(240 236 255 / 0.8),
+    inset 1px 0 0 0 rgb(224 216 255 / 0.42),
+    0 10px 32px -12px rgb(65 35 130 / 0.09);
+}
+
+[data-season="new-year"] :is([class*="bg-card/"][class*="rounded-2xl"], [class*="bg-card/"][class*="rounded-xl"]):not(.fixed) {
+  position: relative;
+}
+
+.dark[data-season="new-year"] :is([class*="bg-card/"][class*="rounded-2xl"], [class*="bg-card/"][class*="rounded-xl"]) {
+  border-color: rgb(206 190 255 / 0.24);
+  box-shadow:
+    inset 0 1px 0 0 rgb(228 218 255 / 0.28),
+    inset 1px 0 0 0 rgb(196 181 253 / 0.12),
+    inset 0 -1px 0 0 rgb(165 180 252 / 0.08),
+    0 12px 36px -12px rgb(0 0 0 / 0.65);
+}
+
+[data-season="new-year"] :is([class*="bg-card/"][class*="rounded-2xl"], [class*="bg-card/"][class*="rounded-xl"])::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  pointer-events: none;
+  z-index: 15;
+  opacity: 0.36;
+  background-repeat: no-repeat;
+  background-position: top right, top left, bottom left, bottom right;
+  background-size:
+    min(200px, 54%) auto,
+    min(175px, 48%) auto,
+    min(190px, 52%) auto,
+    min(165px, 46%) auto;
+  background-image:
+    url("/newyear-tr.png"),
+    url("/newyear-tl.png"),
+    url("/newyear-bl.png"),
+    url("/newyear-br.png");
+}
+
+.dark[data-season="new-year"] :is([class*="bg-card/"][class*="rounded-2xl"], [class*="bg-card/"][class*="rounded-xl"])::after {
+  opacity: 0.44;
+  mix-blend-mode: screen;
+}
+
+/* ── Seasonal Sinhala & Tamil New Year (Avurudu) Sunrise Filigree & 4-Corner Mandala ── */
+.avurudu-bg-dust {
+  background-image:
+    radial-gradient(2px 2px at 26px 42px, rgb(234 138 35 / 0.42) 50%, transparent 100%),
+    radial-gradient(1.5px 1.5px at 104px 124px, rgb(225 82 76 / 0.32) 50%, transparent 100%),
+    radial-gradient(2.5px 2.5px at 186px 76px, rgb(245 180 62 / 0.36) 50%, transparent 100%);
+  background-size: 240px 260px, 180px 180px, 320px 350px;
+  animation: new-year-dust-rise 32s linear infinite;
+}
+
+.dark .avurudu-bg-dust {
+  background-image:
+    radial-gradient(2px 2px at 26px 42px, rgb(253 206 112 / 0.32) 50%, transparent 100%),
+    radial-gradient(1.5px 1.5px at 104px 124px, rgb(244 114 96 / 0.25) 50%, transparent 100%),
+    radial-gradient(2.5px 2.5px at 186px 76px, rgb(251 191 36 / 0.28) 50%, transparent 100%);
+}
+
+.avurudu-page-glow {
+  box-shadow:
+    inset 0 0 120px rgb(245 158 11 / 0.11),
+    inset 0 1px 0 rgb(255 230 165 / 0.5);
+  background-repeat: no-repeat;
+  background-position: top right, top left, bottom left, bottom right;
+  background-size:
+    min(340px, 48vw) auto,
+    min(300px, 44vw) auto,
+    min(320px, 46vw) auto,
+    min(280px, 42vw) auto;
+  background-image:
+    url("/avurudu-tr.png"),
+    url("/avurudu-tl.png"),
+    url("/avurudu-bl.png"),
+    url("/avurudu-br.png");
+  opacity: 0.4;
+}
+
+.dark .avurudu-page-glow {
+  box-shadow:
+    inset 0 0 140px rgb(234 120 35 / 0.1),
+    inset 0 1px 0 rgb(251 191 36 / 0.2);
+  opacity: 0.48;
+}
+
+[data-season="avurudu"] :is([class*="bg-card/"][class*="rounded-2xl"], [class*="bg-card/"][class*="rounded-xl"]) {
+  border-color: color-mix(in srgb, oklch(0.76 0.14 55) 42%, var(--border));
+  box-shadow:
+    inset 0 1px 0 0 rgb(255 240 198 / 0.8),
+    inset 1px 0 0 0 rgb(255 224 166 / 0.4),
+    0 10px 32px -12px rgb(140 60 15 / 0.09);
+}
+
+[data-season="avurudu"] :is([class*="bg-card/"][class*="rounded-2xl"], [class*="bg-card/"][class*="rounded-xl"]):not(.fixed) {
+  position: relative;
+}
+
+.dark[data-season="avurudu"] :is([class*="bg-card/"][class*="rounded-2xl"], [class*="bg-card/"][class*="rounded-xl"]) {
+  border-color: rgb(251 191 36 / 0.24);
+  box-shadow:
+    inset 0 1px 0 0 rgb(253 216 122 / 0.28),
+    inset 1px 0 0 0 rgb(244 114 96 / 0.12),
+    inset 0 -1px 0 0 rgb(251 191 36 / 0.08),
+    0 12px 36px -12px rgb(0 0 0 / 0.65);
+}
+
+[data-season="avurudu"] :is([class*="bg-card/"][class*="rounded-2xl"], [class*="bg-card/"][class*="rounded-xl"])::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  pointer-events: none;
+  z-index: 15;
+  opacity: 0.34;
+  background-repeat: no-repeat;
+  background-position: top right, top left, bottom left, bottom right;
+  background-size:
+    min(200px, 54%) auto,
+    min(175px, 48%) auto,
+    min(190px, 52%) auto,
+    min(165px, 46%) auto;
+  background-image:
+    url("/avurudu-tr.png"),
+    url("/avurudu-tl.png"),
+    url("/avurudu-bl.png"),
+    url("/avurudu-br.png");
+}
+
+.dark[data-season="avurudu"] :is([class*="bg-card/"][class*="rounded-2xl"], [class*="bg-card/"][class*="rounded-xl"])::after {
+  opacity: 0.42;
+  mix-blend-mode: screen;
+}
+
+/* ── Seasonal Vesak (Lotus Ivory & Warm Lantern Glow) ── */
+.vesak-bg-dust {
+  background-image:
+    radial-gradient(2px 2px at 30px 44px, rgb(234 196 90 / 0.4) 50%, transparent 100%),
+    radial-gradient(1.5px 1.5px at 112px 128px, rgb(253 236 168 / 0.35) 50%, transparent 100%),
+    radial-gradient(2.5px 2.5px at 194px 74px, rgb(248 220 132 / 0.34) 50%, transparent 100%);
+  background-size: 240px 260px, 180px 180px, 320px 350px;
+  animation: new-year-dust-rise 34s linear infinite;
+}
+
+.vesak-page-glow {
+  box-shadow: inset 0 0 120px rgb(250 220 120 / 0.1), inset 0 1px 0 rgb(255 248 214 / 0.45);
+  background-repeat: no-repeat;
+  background-position: top right, top left, bottom left, bottom right;
+  background-size: min(340px, 48vw) auto, min(300px, 44vw) auto, min(320px, 46vw) auto, min(280px, 42vw) auto;
+  background-image: url("/vesak-tr.png"), url("/vesak-tl.png"), url("/vesak-bl.png"), url("/vesak-br.png");
+  opacity: 0.42;
+}
+
+.dark .vesak-page-glow {
+  opacity: 0.5;
+}
+
+[data-season="vesak"] :is([class*="bg-card/"][class*="rounded-2xl"], [class*="bg-card/"][class*="rounded-xl"]) {
+  border-color: color-mix(in srgb, oklch(0.84 0.09 92) 42%, var(--border));
+}
+[data-season="vesak"] :is([class*="bg-card/"][class*="rounded-2xl"], [class*="bg-card/"][class*="rounded-xl"]):not(.fixed) {
+  position: relative;
+}
+.dark[data-season="vesak"] :is([class*="bg-card/"][class*="rounded-2xl"], [class*="bg-card/"][class*="rounded-xl"]) {
+  border-color: rgb(255 242 192 / 0.24);
+  box-shadow: inset 0 1px 0 0 rgb(255 248 216 / 0.28), 0 12px 36px -12px rgb(0 0 0 / 0.65);
+}
+[data-season="vesak"] :is([class*="bg-card/"][class*="rounded-2xl"], [class*="bg-card/"][class*="rounded-xl"])::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  pointer-events: none;
+  z-index: 15;
+  opacity: 0.34;
+  background-repeat: no-repeat;
+  background-position: top right, top left, bottom left, bottom right;
+  background-size: min(200px, 54%) auto, min(175px, 48%) auto, min(190px, 52%) auto, min(165px, 46%) auto;
+  background-image: url("/vesak-tr.png"), url("/vesak-tl.png"), url("/vesak-bl.png"), url("/vesak-br.png");
+}
+.dark[data-season="vesak"] :is([class*="bg-card/"][class*="rounded-2xl"], [class*="bg-card/"][class*="rounded-xl"])::after {
+  opacity: 0.42;
+  mix-blend-mode: screen;
+}
+
+/* ── Seasonal Deepavali (Ruby-Magenta & Rose-Copper Rangoli) ── */
+.deepavali-bg-dust {
+  background-image:
+    radial-gradient(2px 2px at 26px 40px, rgb(232 121 249 / 0.38) 50%, transparent 100%),
+    radial-gradient(1.5px 1.5px at 108px 124px, rgb(251 113 133 / 0.34) 50%, transparent 100%),
+    radial-gradient(2.5px 2.5px at 192px 80px, rgb(244 114 182 / 0.34) 50%, transparent 100%);
+  background-size: 240px 260px, 180px 180px, 320px 350px;
+  animation: new-year-dust-rise 28s linear infinite;
+}
+
+.deepavali-page-glow {
+  box-shadow: inset 0 0 120px rgb(217 70 239 / 0.09), inset 0 1px 0 rgb(251 207 232 / 0.45);
+  background-repeat: no-repeat;
+  background-position: top right, top left, bottom left, bottom right;
+  background-size: min(340px, 48vw) auto, min(300px, 44vw) auto, min(320px, 46vw) auto, min(280px, 42vw) auto;
+  background-image: url("/deepavali-tr.png"), url("/deepavali-tl.png"), url("/deepavali-bl.png"), url("/deepavali-br.png");
+  opacity: 0.42;
+}
+
+.dark .deepavali-page-glow {
+  opacity: 0.5;
+}
+
+[data-season="deepavali"] :is([class*="bg-card/"][class*="rounded-2xl"], [class*="bg-card/"][class*="rounded-xl"]) {
+  border-color: color-mix(in srgb, oklch(0.72 0.16 340) 40%, var(--border));
+}
+[data-season="deepavali"] :is([class*="bg-card/"][class*="rounded-2xl"], [class*="bg-card/"][class*="rounded-xl"]):not(.fixed) {
+  position: relative;
+}
+.dark[data-season="deepavali"] :is([class*="bg-card/"][class*="rounded-2xl"], [class*="bg-card/"][class*="rounded-xl"]) {
+  border-color: rgb(249 168 212 / 0.24);
+  box-shadow: inset 0 1px 0 0 rgb(253 200 228 / 0.26), 0 12px 36px -12px rgb(0 0 0 / 0.65);
+}
+[data-season="deepavali"] :is([class*="bg-card/"][class*="rounded-2xl"], [class*="bg-card/"][class*="rounded-xl"])::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  pointer-events: none;
+  z-index: 15;
+  opacity: 0.34;
+  background-repeat: no-repeat;
+  background-position: top right, top left, bottom left, bottom right;
+  background-size: min(200px, 54%) auto, min(175px, 48%) auto, min(190px, 52%) auto, min(165px, 46%) auto;
+  background-image: url("/deepavali-tr.png"), url("/deepavali-tl.png"), url("/deepavali-bl.png"), url("/deepavali-br.png");
+}
+.dark[data-season="deepavali"] :is([class*="bg-card/"][class*="rounded-2xl"], [class*="bg-card/"][class*="rounded-xl"])::after {
+  opacity: 0.42;
+  mix-blend-mode: screen;
+}
+
+/* ── Seasonal Eid al-Fitr (Deep Emerald & Silver Starlight) ── */
+.eid-bg-dust {
+  background-image:
+    radial-gradient(2px 2px at 26px 40px, rgb(52 211 153 / 0.38) 50%, transparent 100%),
+    radial-gradient(1.5px 1.5px at 108px 124px, rgb(167 243 208 / 0.34) 50%, transparent 100%),
+    radial-gradient(2.5px 2.5px at 192px 80px, rgb(45 212 191 / 0.32) 50%, transparent 100%);
+  background-size: 240px 260px, 180px 180px, 320px 350px;
+  animation: new-year-dust-rise 30s linear infinite;
+}
+
+.eid-page-glow {
+  box-shadow: inset 0 0 120px rgb(16 185 129 / 0.1), inset 0 1px 0 rgb(167 243 208 / 0.45);
+  background-repeat: no-repeat;
+  background-position: top right, top left, bottom left, bottom right;
+  background-size: min(340px, 48vw) auto, min(300px, 44vw) auto, min(320px, 46vw) auto, min(280px, 42vw) auto;
+  background-image: url("/eid-tr.png"), url("/eid-tl.png"), url("/eid-bl.png"), url("/eid-br.png");
+  opacity: 0.42;
+}
+
+.dark .eid-page-glow {
+  opacity: 0.5;
+}
+
+[data-season="eid"] :is([class*="bg-card/"][class*="rounded-2xl"], [class*="bg-card/"][class*="rounded-xl"]) {
+  border-color: color-mix(in srgb, oklch(0.72 0.14 162) 40%, var(--border));
+}
+[data-season="eid"] :is([class*="bg-card/"][class*="rounded-2xl"], [class*="bg-card/"][class*="rounded-xl"]):not(.fixed) {
+  position: relative;
+}
+.dark[data-season="eid"] :is([class*="bg-card/"][class*="rounded-2xl"], [class*="bg-card/"][class*="rounded-xl"]) {
+  border-color: rgb(110 231 183 / 0.24);
+  box-shadow: inset 0 1px 0 0 rgb(167 243 208 / 0.26), 0 12px 36px -12px rgb(0 0 0 / 0.65);
+}
+[data-season="eid"] :is([class*="bg-card/"][class*="rounded-2xl"], [class*="bg-card/"][class*="rounded-xl"])::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  pointer-events: none;
+  z-index: 15;
+  opacity: 0.34;
+  background-repeat: no-repeat;
+  background-position: top right, top left, bottom left, bottom right;
+  background-size: min(200px, 54%) auto, min(175px, 48%) auto, min(190px, 52%) auto, min(165px, 46%) auto;
+  background-image: url("/eid-tr.png"), url("/eid-tl.png"), url("/eid-bl.png"), url("/eid-br.png");
+}
+.dark[data-season="eid"] :is([class*="bg-card/"][class*="rounded-2xl"], [class*="bg-card/"][class*="rounded-xl"])::after {
+  opacity: 0.42;
+  mix-blend-mode: screen;
+}
+
+/* ── Seasonal Sri Lanka Independence Day (Maroon, Saffron & Emerald) ── */
+.independence-page-glow {
+  box-shadow: inset 0 0 120px rgb(185 28 28 / 0.09), inset 0 1px 0 rgb(253 224 168 / 0.4);
+  background-repeat: no-repeat;
+  background-position: top right, top left, bottom left, bottom right;
+  background-size: min(340px, 48vw) auto, min(300px, 44vw) auto, min(320px, 46vw) auto, min(280px, 42vw) auto;
+  background-image: url("/independence-tr.png"), url("/independence-tl.png"), url("/independence-bl.png"), url("/independence-br.png");
+  opacity: 0.4;
+}
+
+.dark .independence-page-glow {
+  opacity: 0.48;
+}
+
+[data-season="independence"] :is([class*="bg-card/"][class*="rounded-2xl"], [class*="bg-card/"][class*="rounded-xl"]) {
+  border-color: color-mix(in srgb, oklch(0.62 0.16 25) 38%, var(--border));
+}
+[data-season="independence"] :is([class*="bg-card/"][class*="rounded-2xl"], [class*="bg-card/"][class*="rounded-xl"]):not(.fixed) {
+  position: relative;
+}
+.dark[data-season="independence"] :is([class*="bg-card/"][class*="rounded-2xl"], [class*="bg-card/"][class*="rounded-xl"]) {
+  border-color: rgb(248 168 150 / 0.24);
+  box-shadow: inset 0 1px 0 0 rgb(252 211 168 / 0.24), 0 12px 36px -12px rgb(0 0 0 / 0.65);
+}
+[data-season="independence"] :is([class*="bg-card/"][class*="rounded-2xl"], [class*="bg-card/"][class*="rounded-xl"])::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  pointer-events: none;
+  z-index: 15;
+  opacity: 0.32;
+  background-repeat: no-repeat;
+  background-position: top right, top left, bottom left, bottom right;
+  background-size: min(200px, 54%) auto, min(175px, 48%) auto, min(190px, 52%) auto, min(165px, 46%) auto;
+  background-image: url("/independence-tr.png"), url("/independence-tl.png"), url("/independence-bl.png"), url("/independence-br.png");
+}
+.dark[data-season="independence"] :is([class*="bg-card/"][class*="rounded-2xl"], [class*="bg-card/"][class*="rounded-xl"])::after {
+  opacity: 0.4;
+  mix-blend-mode: screen;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .winter-bg-snow,
+  .new-year-bg-dust,
+  .avurudu-bg-dust,
+  .vesak-bg-dust,
+  .deepavali-bg-dust,
+  .eid-bg-dust {
+    animation: none;
+  }
+}
