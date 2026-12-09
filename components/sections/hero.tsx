@@ -54,8 +54,8 @@ const socials = [
 
 const metrics = [
   { value: "2+", label: "Years Experience" },
-  { value: "50+", label: "Org Users Supported" },
   { value: "10+", label: "Production Systems" },
+  { value: "9+", label: "Public Projects" },
 ];
 
 const rotatingRoles = [
