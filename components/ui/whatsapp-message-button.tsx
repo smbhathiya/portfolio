@@ -6,13 +6,13 @@ export function WhatsAppMessageButton() {
       href="https://wa.me/94758041606"
       target="_blank"
       rel="noopener noreferrer"
-      className="fixed bottom-24 right-8 z-50 hidden md:flex bg-green-500/70 text-white rounded-full shadow-lg p-4 hover:bg-green-600 transition-colors items-center justify-center group"
+      className="fixed bottom-6 right-6 z-40 hidden md:flex h-11 w-11 items-center justify-center rounded-full bg-emerald-500 hover:bg-emerald-600 text-white shadow-md hover:shadow-lg hover:-translate-y-0.5 transition-all duration-300 group"
       aria-label="Message on WhatsApp"
     >
-      <span className="mr-2 absolute left-0 translate-x-2 opacity-0 group-hover:relative group-hover:translate-x-0 group-hover:opacity-100 transition-all duration-300 whitespace-nowrap">
-        Message me
+      <span className="pointer-events-none absolute right-14 px-3 py-1.5 rounded-full glass text-xs font-medium text-foreground whitespace-nowrap opacity-0 translate-x-1 group-hover:opacity-100 group-hover:translate-x-0 transition-all duration-200">
+        Chat on WhatsApp
       </span>
-      <IconBrandWhatsapp className="h-6 w-6" />
+      <IconBrandWhatsapp className="h-5 w-5" />
     </a>
   );
 }

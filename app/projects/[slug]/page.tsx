@@ -7,10 +7,11 @@ import {
   IconExternalLink,
   IconChevronRight,
   IconCheck,
+  IconAppWindow,
 } from "@tabler/icons-react";
 import { getProject, getPublicProjects, type Project } from "@/data/projects";
 import { JsonLd } from "@/components/json-ld";
-import { SITE_URL, absoluteUrl, truncate } from "@/lib/site";
+import { OG_IMAGE, SITE_URL, absoluteUrl, truncate } from "@/lib/site";
 
 type Props = {
   params: Promise<{ slug: string }>;
@@ -33,7 +34,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
 
   const title = pageTitle(project);
   const description = project.metaDescription ?? truncate(project.description);
-  const image = project.images[0];
+  const image = project.images[0] ?? OG_IMAGE.url;
 
   return {
     title,
@@ -76,7 +77,9 @@ export default async function ProjectDetailPage({ params }: Props) {
         headline: pageTitle(project),
         description: project.description,
         url,
-        image: absoluteUrl(project.images[0]),
+        image: project.images[0]
+          ? absoluteUrl(project.images[0])
+          : absoluteUrl(OG_IMAGE.url),
         creator: { "@id": `${SITE_URL}/#person` },
         author: { "@id": `${SITE_URL}/#person` },
         keywords: [...tags, ...(project.stack ?? [])].join(", ") || undefined,
@@ -131,33 +134,63 @@ export default async function ProjectDetailPage({ params }: Props) {
               {tags.map((t) => (
                 <span
                   key={t}
-                  className="text-[11px] font-semibold text-foreground/70 bg-foreground/5 border border-foreground/10 px-2 py-0.5 rounded-md"
+                  className="font-mono text-[11px] font-medium text-muted-foreground bg-secondary/80 border border-border/70 px-2.5 py-0.5 rounded-md"
                 >
                   {t}
                 </span>
               ))}
             </div>
           )}
-          <h1 className="text-4xl md:text-5xl font-bold tracking-tight">{project.title}</h1>
+          <h1 className="font-display text-4xl md:text-5xl font-bold tracking-tight">
+            {project.title}
+          </h1>
           {project.tagline && (
-            <p className="mt-3 text-lg md:text-xl text-muted-foreground">{project.tagline}</p>
+            <p className="mt-3 text-lg md:text-xl text-muted-foreground">
+              {project.tagline}
+            </p>
           )}
         </header>
 
-        {/* Hero image */}
-        <div className="rounded-lg glass p-1.5 mb-10">
-          <div className="relative aspect-[16/10] rounded-md overflow-hidden bg-muted">
-            <Image
-              src={project.images[0]}
-              alt={`${project.title} - ${project.tagline ?? "project"} homepage screenshot`}
-              fill
-              sizes="(max-width: 896px) 100vw, 896px"
-              loading="eager"
-              fetchPriority="high"
-              className="object-cover object-top"
-            />
+        {/* Hero image (only rendered when screenshot exists) */}
+        {project.images[0] ? (
+          <div className="rounded-2xl border border-border/80 bg-card/80 p-2 mb-8 shadow-sm">
+            <div className="relative aspect-[16/10] rounded-xl overflow-hidden bg-muted">
+              <Image
+                src={project.images[0]}
+                alt={`${project.title} - ${project.tagline ?? "project"} homepage screenshot`}
+                fill
+                sizes="(max-width: 896px) 100vw, 896px"
+                loading="eager"
+                fetchPriority="high"
+                className="object-cover object-top"
+              />
+            </div>
           </div>
-        </div>
+        ) : (
+          <div className="rounded-2xl border border-border/80 bg-linear-to-br from-card via-muted/60 to-background p-8 md:p-10 mb-8 relative overflow-hidden">
+            <div
+              className="absolute inset-0 opacity-[0.25] dark:opacity-[0.15] pointer-events-none"
+              style={{
+                backgroundImage:
+                  "linear-gradient(to right, color-mix(in srgb, var(--foreground) 8%, transparent) 1px, transparent 1px), linear-gradient(to bottom, color-mix(in srgb, var(--foreground) 8%, transparent) 1px, transparent 1px)",
+                backgroundSize: "28px 28px",
+              }}
+            />
+            <div className="relative z-10 flex items-center gap-4">
+              <div className="h-14 w-14 rounded-2xl border border-border/80 bg-background/90 flex items-center justify-center shrink-0">
+                <IconAppWindow className="w-7 h-7 text-foreground" />
+              </div>
+              <div>
+                <p className="font-mono text-xs uppercase tracking-widest text-muted-foreground">
+                  Open-Source Desktop Application
+                </p>
+                <p className="font-display text-xl md:text-2xl font-bold tracking-tight mt-0.5">
+                  {project.title}
+                </p>
+              </div>
+            </div>
+          </div>
+        )}
 
         {/* Actions */}
         <div className="flex flex-wrap items-center gap-3 mb-12">
@@ -166,7 +199,7 @@ export default async function ProjectDetailPage({ params }: Props) {
               href={project.previewUrl}
               target="_blank"
               rel="noopener"
-              className="inline-flex items-center gap-2 text-sm font-semibold text-primary-foreground bg-primary px-5 py-2.5 rounded-lg hover:bg-primary/90 transition-colors duration-200"
+              className="inline-flex items-center gap-2 text-sm font-medium text-primary-foreground bg-primary px-5 py-2.5 rounded-full hover:bg-primary/90 transition-colors duration-200"
             >
               <IconExternalLink className="w-4 h-4" />
               Visit {project.title}
@@ -177,7 +210,7 @@ export default async function ProjectDetailPage({ params }: Props) {
               href={project.gitUrl}
               target="_blank"
               rel="noopener"
-              className="inline-flex items-center gap-2 text-sm font-semibold glass px-5 py-2.5 rounded-lg hover:border-primary/30 transition-colors duration-200"
+              className="inline-flex items-center gap-2 text-sm font-medium border border-border/80 bg-card/80 px-5 py-2.5 rounded-full hover:border-foreground/30 hover:bg-accent transition-colors duration-200"
             >
               <IconBrandGithub className="w-4 h-4" />
               Source Code
@@ -188,7 +221,7 @@ export default async function ProjectDetailPage({ params }: Props) {
         <div className="space-y-12">
           {/* Overview */}
           <section>
-            <h2 className="text-xs font-bold uppercase tracking-widest text-muted-foreground mb-3">
+            <h2 className="font-mono text-xs font-medium uppercase tracking-widest text-muted-foreground mb-3">
               Overview
             </h2>
             <p className="text-base md:text-lg text-muted-foreground leading-relaxed">
@@ -198,13 +231,19 @@ export default async function ProjectDetailPage({ params }: Props) {
 
           {project.features && project.features.length > 0 && (
             <section>
-              <h2 className="text-xs font-bold uppercase tracking-widest text-muted-foreground mb-4">
+              <h2 className="font-mono text-xs font-medium uppercase tracking-widest text-muted-foreground mb-4">
                 Key Features
               </h2>
               <ul className="grid sm:grid-cols-2 gap-3">
                 {project.features.map((f) => (
-                  <li key={f} className="flex items-start gap-3 rounded-lg glass-subtle p-4 text-sm">
-                    <IconCheck className="w-4 h-4 mt-0.5 shrink-0 text-primary" aria-hidden="true" />
+                  <li
+                    key={f}
+                    className="flex items-start gap-3 rounded-xl border border-border/80 bg-card/70 p-4 text-sm"
+                  >
+                    <IconCheck
+                      className="w-4 h-4 mt-0.5 shrink-0 text-status"
+                      aria-hidden="true"
+                    />
                     {f}
                   </li>
                 ))}
@@ -214,12 +253,15 @@ export default async function ProjectDetailPage({ params }: Props) {
 
           {project.stack && project.stack.length > 0 && (
             <section>
-              <h2 className="text-xs font-bold uppercase tracking-widest text-muted-foreground mb-4">
+              <h2 className="font-mono text-xs font-medium uppercase tracking-widest text-muted-foreground mb-4">
                 Built With
               </h2>
               <ul className="flex flex-wrap gap-2">
                 {project.stack.map((s) => (
-                  <li key={s} className="text-sm font-medium glass-subtle px-3 py-1.5 rounded-lg">
+                  <li
+                    key={s}
+                    className="font-mono text-xs font-medium border border-border/80 bg-card/70 px-3 py-1.5 rounded-lg"
+                  >
                     {s}
                   </li>
                 ))}
@@ -242,13 +284,19 @@ export default async function ProjectDetailPage({ params }: Props) {
                   className="group flex flex-col rounded-xl overflow-hidden glass hover:border-primary/30 transition-colors duration-200"
                 >
                   <div className="relative aspect-[16/10] overflow-hidden bg-muted">
-                    <Image
-                      src={p.images[0]}
-                      alt={`${p.title}${p.tagline ? ` - ${p.tagline}` : ""} screenshot`}
-                      fill
-                      sizes="(max-width: 639px) 100vw, 280px"
-                      className="object-cover object-top transition-transform duration-500 group-hover:scale-105"
-                    />
+                    {p.images[0] ? (
+                      <Image
+                        src={p.images[0]}
+                        alt={`${p.title}${p.tagline ? ` - ${p.tagline}` : ""} screenshot`}
+                        fill
+                        sizes="(max-width: 639px) 100vw, 280px"
+                        className="object-cover object-top transition-transform duration-500 group-hover:scale-105"
+                      />
+                    ) : (
+                      <div className="w-full h-full flex items-center justify-center bg-linear-to-br from-card via-muted/70 to-background">
+                        <IconAppWindow className="w-7 h-7 text-muted-foreground" />
+                      </div>
+                    )}
                   </div>
                   <div className="p-3">
                     <p className="text-sm font-semibold tracking-tight group-hover:text-primary transition-colors duration-200 line-clamp-1">

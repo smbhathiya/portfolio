@@ -3,6 +3,7 @@ import { AboutSection } from "@/components/sections/about";
 import { ContactSection } from "@/components/sections/contact";
 import { HeroSection } from "@/components/sections/hero";
 import { ProjectsSection } from "@/components/sections/projects";
+import { ServicesSection } from "@/components/sections/services";
 import { SkillsSection } from "@/components/sections/skills";
 import { JsonLd } from "@/components/json-ld";
 import { SITE_URL } from "@/lib/site";
@@ -28,6 +29,7 @@ export default function Home() {
       <JsonLd data={profilePage} />
       <HeroSection />
       <AboutSection />
+      <ServicesSection />
       <SkillsSection />
       <ProjectsSection />
       <ContactSection />

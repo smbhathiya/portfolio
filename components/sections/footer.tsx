@@ -1,9 +1,9 @@
 "use client";
 
 import Link from "next/link";
+import Image from "next/image";
+import logoImg from "@/public/logo.png";
 import { usePathname } from "next/navigation";
-import { motion } from "framer-motion";
-import { useRef, useState } from "react";
 import { ScrollToTopButton } from "../ui/scroll-to-top-button";
 import { WhatsAppMessageButton } from "../ui/whatsapp-message-button";
 import {
@@ -12,14 +12,15 @@ import {
   IconBrandTwitter,
   IconBrandFacebook,
   IconMail,
-  IconChevronRight,
+  IconArrowUpRight,
 } from "@tabler/icons-react";
 
 const navLinks = [
-  { name: "Home", href: "#home" },
-  { name: "About", href: "#about" },
-  { name: "Skills", href: "#skills" },
+  { name: "Home", href: "/" },
+  { name: "About", href: "/about" },
+  { name: "Services", href: "/services" },
   { name: "Projects", href: "/projects" },
+  { name: "Uses", href: "/uses" },
   { name: "Contact", href: "#contact" },
 ];
 
@@ -46,43 +47,6 @@ const socials = [
   },
 ];
 
-function MagneticIcon({ children, href, label }: { children: React.ReactNode; href: string; label: string }) {
-  const ref = useRef<HTMLAnchorElement>(null);
-  const [position, setPosition] = useState({ x: 0, y: 0 });
-
-  const handleMouse = (e: React.MouseEvent) => {
-    if (!ref.current) return;
-    const { clientX, clientY } = e;
-    const { width, height, left, top } = ref.current.getBoundingClientRect();
-    const middleX = clientX - (left + width / 2);
-    const middleY = clientY - (top + height / 2);
-    setPosition({ x: middleX * 0.4, y: middleY * 0.4 });
-  };
-
-  const reset = () => {
-    setPosition({ x: 0, y: 0 });
-  };
-
-  return (
-    <motion.a
-      ref={ref}
-      href={href}
-      target="_blank"
-      rel="noopener noreferrer"
-      aria-label={label}
-      onMouseMove={handleMouse}
-      onMouseLeave={reset}
-      animate={{ x: position.x, y: position.y }}
-      transition={{ type: "spring", stiffness: 150, damping: 15, mass: 0.1 }}
-      whileHover={{ scale: 1.15 }}
-      whileTap={{ scale: 0.9 }}
-      className="w-10 h-10 flex items-center justify-center rounded-lg glass text-muted-foreground hover:text-primary hover:border-primary/30 transition-colors duration-200"
-    >
-      {children}
-    </motion.a>
-  );
-}
-
 export function Footer() {
   const currentYear = new Date().getFullYear();
   const pathname = usePathname();
@@ -94,109 +58,111 @@ export function Footer() {
   };
 
   return (
-    <footer className="relative glass-subtle glass-edge-t overflow-hidden">
-      {/* Decorative top accent */}
-      <div className="absolute top-0 left-0 right-0 h-[1px] bg-linear-to-r from-transparent via-primary/40 to-transparent" />
-
-      {/* Background orb */}
-      <div className="absolute bottom-0 left-1/2 -translate-x-1/2 w-[600px] h-48 from-primary/[0.025] rounded-full bg-radial to-transparent to-70% pointer-events-none" />
-
-      <div className="container px-4 md:px-8 max-w-7xl mx-auto relative z-10">
-        {/* Main footer body */}
-        <motion.div
-          initial={{ opacity: 0, y: 20 }}
-          whileInView={{ opacity: 1, y: 0 }}
-          viewport={{ once: true }}
-          transition={{ duration: 0.55 }}
-          className="pt-14 pb-10 grid grid-cols-1 md:grid-cols-3 gap-12"
-        >
+    <footer className="relative border-t border-border/70 bg-card/50">
+      <div className="container px-5 md:px-8 max-w-7xl mx-auto">
+        <div className="pt-14 pb-10 grid grid-cols-1 md:grid-cols-12 gap-10">
           {/* Brand column */}
-          <div className="space-y-5 md:col-span-1">
-            <div>
-              <p className="text-2xl font-black tracking-tight">
-                Bhathiya<span className="text-primary">.</span>dev
-              </p>
-              <p className="text-xs font-semibold tracking-widest uppercase text-primary/60 mt-1">
-                Software Engineer
-              </p>
-            </div>
-            <p className="text-sm text-muted-foreground leading-relaxed max-w-[260px]">
-              Building modern web applications with clean code, scalable
-              architecture, and a passion for great UX.
+          <div className="space-y-4 md:col-span-5">
+            <Link href="/" className="inline-flex items-center gap-3 group">
+              <Image
+                src={logoImg}
+                alt="Bhathiya Lakshan logo"
+                width={36}
+                height={24}
+                className="h-7 w-auto invert dark:invert-0 transition-transform duration-200 group-hover:scale-105"
+              />
+              <div>
+                <p className="font-display text-base font-bold tracking-tight leading-none">
+                  Bhathiya<span className="text-muted-foreground">.dev</span>
+                </p>
+                <p className="font-mono text-[10px] uppercase tracking-widest text-muted-foreground mt-1">
+                  Software Engineer
+                </p>
+              </div>
+            </Link>
+
+            <p className="text-sm text-muted-foreground leading-relaxed max-w-xs">
+              Engineering reliable full-stack applications, internal enterprise
+              systems, and scalable cloud infrastructure.
             </p>
-            {/* Social icons */}
-            <div className="flex gap-3 pt-2">
+
+            <div className="flex gap-2 pt-1">
               {socials.map(({ icon: Icon, href, label }) => (
-                <MagneticIcon key={label} href={href} label={label}>
+                <a
+                  key={label}
+                  href={href}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  aria-label={label}
+                  className="w-9 h-9 flex items-center justify-center rounded-full border border-border/80 bg-background/70 text-muted-foreground hover:text-foreground hover:border-foreground/30 hover:-translate-y-0.5 transition-all duration-200"
+                >
                   <Icon className="w-4 h-4" />
-                </MagneticIcon>
+                </a>
               ))}
             </div>
           </div>
 
-          {/* Nav links */}
-          <div className="space-y-5">
-            <p className="text-[10px] font-bold uppercase tracking-widest text-muted-foreground/40">
-              Sitemap
+          {/* Navigation */}
+          <div className="space-y-4 md:col-span-3">
+            <p className="font-mono text-[10px] font-medium uppercase tracking-widest text-muted-foreground">
+              Navigation
             </p>
-            <nav className="flex flex-col space-y-3">
+            <nav aria-label="Footer navigation" className="grid grid-cols-2 gap-y-2.5 gap-x-4 max-w-[220px]">
               {navLinks.map((link) => (
                 <Link
                   key={link.name}
                   href={resolveHref(link.href)}
-                  className="text-sm text-muted-foreground hover:text-primary transition-colors duration-200 w-fit group flex items-center gap-1"
+                  className="text-sm text-muted-foreground hover:text-foreground transition-colors w-fit"
                 >
-                  <span className="w-0 group-hover:w-3 h-px bg-primary transition-all duration-200 overflow-hidden" />
                   {link.name}
                 </Link>
               ))}
             </nav>
           </div>
 
-          {/* Contact */}
-          <div className="space-y-5">
-            <p className="text-[10px] font-bold uppercase tracking-widest text-muted-foreground/40">
-              Get in Touch
+          {/* Direct contact */}
+          <div className="space-y-4 md:col-span-4">
+            <p className="font-mono text-[10px] font-medium uppercase tracking-widest text-muted-foreground">
+              Direct Contact
             </p>
-            <div className="flex flex-col space-y-4">
+            <div className="flex flex-col space-y-2.5">
               <a
                 href="mailto:info@bhathiya.dev"
-                className="group flex items-center gap-3 text-sm text-muted-foreground hover:text-primary transition-colors duration-200"
+                className="inline-flex items-center gap-2 text-sm text-muted-foreground hover:text-foreground transition-colors w-fit"
               >
-                <IconMail className="w-4 h-4 shrink-0 group-hover:text-primary transition-colors" />
+                <IconMail className="w-4 h-4 shrink-0" />
                 info@bhathiya.dev
               </a>
               <a
                 href="https://wa.me/94758041606"
                 target="_blank"
                 rel="noopener noreferrer"
-                className="text-sm text-muted-foreground hover:text-primary transition-colors duration-200"
+                className="text-sm text-muted-foreground hover:text-foreground transition-colors w-fit"
               >
                 +94 75 804 1606
               </a>
-              <span className="text-sm text-muted-foreground/60">
+              <span className="text-sm text-muted-foreground/75">
                 Kadawatha, Sri Lanka
               </span>
             </div>
 
-            {/* CTA */}
             <Link
               href={resolveHref("#contact")}
-              className="inline-flex items-center gap-2 text-xs font-semibold glass px-4 py-2 rounded-lg hover:border-primary/30 transition-all duration-200 mt-2"
+              className="group inline-flex items-center gap-1.5 text-xs font-medium rounded-full border border-border/80 bg-background/80 px-4 py-2 hover:border-foreground/30 hover:bg-accent transition-all duration-200 mt-1"
             >
               Start a project
-              <IconChevronRight />
+              <IconArrowUpRight className="w-3.5 h-3.5 text-muted-foreground group-hover:text-foreground transition-transform group-hover:translate-x-0.5 group-hover:-translate-y-0.5" />
             </Link>
           </div>
-        </motion.div>
+        </div>
 
         {/* Bottom bar */}
         <div className="border-t border-border/60 pt-6 pb-28 md:pb-6 flex flex-col sm:flex-row items-center justify-between gap-3">
-          <p className="text-xs text-muted-foreground/50">
+          <p className="text-xs text-muted-foreground">
             &copy; {currentYear} Bhathiya Lakshan. All rights reserved.
           </p>
-          <p className="text-xs text-muted-foreground/40 flex items-center gap-1.5">
-            Developed by Bhathiya.dev
+          <p className="font-mono text-[11px] text-muted-foreground/70">
+            Built with Next.js &amp; TypeScript
           </p>
         </div>
       </div>

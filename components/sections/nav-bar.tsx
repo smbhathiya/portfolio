@@ -7,6 +7,8 @@ const ModeToggle = dynamic(
   { ssr: false },
 );
 import Link from "next/link";
+import Image from "next/image";
+import logoImg from "@/public/logo.png";
 import { usePathname } from "next/navigation";
 import { Button } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
@@ -14,29 +16,41 @@ import { motion } from "framer-motion";
 import {
   IconHome2,
   IconUser,
-  IconCode,
+  IconBriefcase,
   IconLayoutGrid,
   IconMail,
+  IconArrowUpRight,
 } from "@tabler/icons-react";
 
 const navItems = [
   { href: "#home", label: "Home", icon: IconHome2 },
-  { href: "#about", label: "About", icon: IconUser },
-  { href: "#skills", label: "Skills", icon: IconCode },
+  { href: "/about", label: "About", icon: IconUser },
+  { href: "/services", label: "Services", icon: IconBriefcase },
   { href: "/projects", label: "Projects", icon: IconLayoutGrid },
   { href: "#contact", label: "Contact", icon: IconMail },
 ];
 
-const NAVBAR_HEIGHT = 80;
+const NAVBAR_HEIGHT = 76;
 
 export function NavBar() {
   const pathname = usePathname();
   const isHome = pathname === "/";
   const [activeSection, setActiveSection] = useState("#home");
+  const [scrolled, setScrolled] = useState(false);
+
+  useEffect(() => {
+    const onScrollState = () => setScrolled(window.scrollY > 16);
+    window.addEventListener("scroll", onScrollState, { passive: true });
+    onScrollState();
+    return () => window.removeEventListener("scroll", onScrollState);
+  }, []);
 
   useEffect(() => {
     if (!isHome) {
-      setActiveSection(pathname.startsWith("/projects") ? "/projects" : "");
+      if (pathname.startsWith("/projects")) setActiveSection("/projects");
+      else if (pathname.startsWith("/services")) setActiveSection("/services");
+      else if (pathname.startsWith("/about")) setActiveSection("/about");
+      else setActiveSection("");
       return;
     }
 
@@ -92,92 +106,97 @@ export function NavBar() {
       {/* ─── Desktop / Mobile top header ─── */}
       <header
         className={cn(
-          "fixed top-0 left-0 right-0 z-50 flex items-center justify-between px-4 md:px-8 h-[72px] transition-all duration-300",
-          "glass-frosted glass-edge-b",
+          "fixed top-0 left-0 right-0 z-50 h-16 md:h-[72px] transition-all duration-300",
+          scrolled
+            ? "glass-frosted glass-edge-b"
+            : "bg-transparent border-b border-transparent",
         )}
       >
-        {/* Logo */}
-        <Link
-          href="/"
-          className="text-sm font-bold tracking-tight uppercase cursor-pointer"
-        >
-          <motion.span
-            initial={{ opacity: 0 }}
-            animate={{ opacity: 1 }}
-            transition={{ duration: 0.5 }}
-            className="inline-block"
+        <div className="container max-w-7xl mx-auto h-full px-5 md:px-8 flex items-center justify-between">
+          {/* Brand wordmark */}
+          <Link
+            href="/"
+            className="flex items-center gap-2.5 group cursor-pointer"
           >
-            Bhathiya<span className="text-primary">.dev</span>
-          </motion.span>
-        </Link>
+            <Image
+              src={logoImg}
+              alt="Bhathiya Lakshan logo"
+              width={32}
+              height={22}
+              className="h-6 w-auto invert dark:invert-0 transition-transform duration-200 group-hover:scale-105"
+              priority
+            />
+            <span className="font-display text-sm font-semibold tracking-tight text-foreground">
+              Bhathiya<span className="text-muted-foreground">.dev</span>
+            </span>
+          </Link>
 
-        {/* Desktop nav */}
-        <motion.nav
-          initial={{ opacity: 0, y: -8 }}
-          animate={{ opacity: 1, y: 0 }}
-          transition={{ duration: 0.5, delay: 0.1 }}
-          aria-label="Main navigation"
-          className="hidden md:flex items-center gap-1"
-        >
-          {navItems.map((item) => (
-            <Link
-              key={item.href}
-              href={resolveHref(item.href)}
-              onClick={(e) =>
-                handleDesktopNavClick(
-                  e as MouseEvent<HTMLAnchorElement>,
-                  item.href,
-                )
-              }
-              className={cn(
-                "relative px-4 py-2 text-xs font-bold tracking-wide transition-colors duration-200 rounded-lg",
-                activeSection === item.href
-                  ? "text-primary"
-                  : "text-muted-foreground hover:text-foreground",
-              )}
-            >
-              <span className="relative z-10">{item.label}</span>
-              {activeSection === item.href && (
-                <motion.div
-                  layoutId="active-pill"
-                  className="absolute inset-0 bg-primary/15 rounded-lg border border-primary/20"
-                  transition={{ type: "spring", stiffness: 400, damping: 30 }}
-                />
-              )}
-            </Link>
-          ))}
-        </motion.nav>
+          {/* Desktop nav */}
+          <nav
+            aria-label="Main navigation"
+            className="hidden md:flex items-center gap-1"
+          >
+            {navItems.map((item) => {
+              const isActive = activeSection === item.href;
+              return (
+                <Link
+                  key={item.href}
+                  href={resolveHref(item.href)}
+                  onClick={(e) =>
+                    handleDesktopNavClick(
+                      e as MouseEvent<HTMLAnchorElement>,
+                      item.href,
+                    )
+                  }
+                  className={cn(
+                    "relative px-3.5 py-2 text-[13px] font-medium tracking-normal transition-colors duration-200",
+                    isActive
+                      ? "text-foreground"
+                      : "text-muted-foreground hover:text-foreground",
+                  )}
+                >
+                  <span className="relative z-10">{item.label}</span>
+                  {isActive && (
+                    <motion.span
+                      layoutId="active-nav-indicator"
+                      className="absolute inset-x-3.5 -bottom-[1px] h-[2px] rounded-full bg-foreground"
+                      transition={{
+                        type: "spring",
+                        stiffness: 420,
+                        damping: 32,
+                      }}
+                    />
+                  )}
+                </Link>
+              );
+            })}
+          </nav>
 
-        {/* Right controls */}
-        <motion.div
-          initial={{ opacity: 0 }}
-          animate={{ opacity: 1 }}
-          transition={{ duration: 0.5, delay: 0.15 }}
-          className="flex items-center gap-2"
-        >
-          {/* Desktop: Contact button */}
-          <div className="hidden md:block">
-            <Button
-              size="sm"
-              className="h-9 px-5 text-xs font-semibold tracking-wide"
-              asChild
-            >
-              <a
-                href="https://wa.me/94758041606"
-                target="_blank"
-                rel="noopener noreferrer"
+          {/* Right controls */}
+          <div className="flex items-center gap-2.5">
+            <div className="hidden md:block">
+              <Button
+                size="sm"
+                className="h-9 px-4 rounded-full text-xs font-medium tracking-wide gap-1.5"
+                asChild
               >
-                Contact
-              </a>
-            </Button>
-          </div>
+                <a
+                  href="https://wa.me/94758041606"
+                  target="_blank"
+                  rel="noopener noreferrer"
+                >
+                  Hire Me
+                  <IconArrowUpRight className="w-3.5 h-3.5" />
+                </a>
+              </Button>
+            </div>
 
-          <ModeToggle
-            className="h-9 w-9 rounded-lg glass-subtle hover:bg-foreground/5 transition-colors"
-            iconSize="h-4 w-4"
-          />
-          {/* No hamburger on mobile - bottom nav handles navigation */}
-        </motion.div>
+            <ModeToggle
+              className="h-9 w-9 rounded-full border border-border/70 bg-card/60 hover:bg-accent transition-colors"
+              iconSize="h-4 w-4"
+            />
+          </div>
+        </div>
       </header>
 
       {/* ─── Mobile bottom navigation ─── */}
@@ -185,7 +204,7 @@ export function NavBar() {
         className="fixed bottom-0 left-0 right-0 z-50 md:hidden"
         aria-label="Mobile navigation"
       >
-        <div className="glass-frosted glass-edge-t relative px-1 pt-2 pb-[calc(10px+env(safe-area-inset-bottom,0px))]">
+        <div className="glass-frosted glass-edge-t relative px-2 pt-2 pb-[calc(10px+env(safe-area-inset-bottom,0px))]">
           <div className="flex items-center justify-around">
             {navItems.map((item) => {
               const Icon = item.icon;
@@ -201,18 +220,21 @@ export function NavBar() {
                     }
                   }}
                   className={cn(
-                    "relative flex flex-col items-center gap-[3px] px-3 py-1.5 rounded-xl min-w-[56px] transition-colors duration-200",
-                    isActive ? "text-primary" : "text-muted-foreground",
+                    "relative flex flex-col items-center gap-1 px-3 py-1.5 rounded-xl min-w-[56px] transition-colors duration-200",
+                    isActive ? "text-foreground" : "text-muted-foreground",
                   )}
                   aria-label={item.label}
                 >
+                  {isActive && (
+                    <span className="absolute -top-2 h-0.5 w-6 rounded-full bg-primary" />
+                  )}
                   <Icon
                     className={cn(
-                      "relative z-10 transition-all duration-200",
-                      isActive ? "w-[22px] h-[22px] scale-110" : "w-5 h-5",
+                      "relative z-10 transition-transform duration-200",
+                      isActive ? "w-5 h-5 scale-105" : "w-5 h-5 opacity-75",
                     )}
                   />
-                  <span className="relative z-10 text-[10px] font-semibold tracking-wide">
+                  <span className="relative z-10 text-[10px] font-medium tracking-wide">
                     {item.label}
                   </span>
                 </Link>

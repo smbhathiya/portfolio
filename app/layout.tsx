@@ -1,18 +1,39 @@
 import type { Metadata, Viewport } from "next";
-import { Space_Grotesk } from "next/font/google";
+import { Geist, Geist_Mono, Plus_Jakarta_Sans } from "next/font/google";
 import "./globals.css";
 import { ThemeProvider } from "@/components/theme-provider";
 import { BackgroundGlow } from "@/components/ui/background-glow";
+import { PageLoader } from "@/components/ui/page-loader";
+import { ScrollProgress } from "@/components/ui/scroll-progress";
 import { NavBar } from "@/components/sections/nav-bar";
 import { Footer } from "@/components/sections/footer";
 import { JsonLd } from "@/components/json-ld";
 import { education } from "@/data/aboutData";
-import { OG_IMAGE, PERSON, SITE_NAME, SITE_URL, absoluteUrl } from "@/lib/site";
+import {
+  OG_IMAGE,
+  PERSON,
+  SEO_KEYWORDS,
+  SITE_NAME,
+  SITE_URL,
+  absoluteUrl,
+} from "@/lib/site";
 
-const spaceGrotesk = Space_Grotesk({
+const geist = Geist({
   subsets: ["latin"],
-  variable: "--font-space-grotesk",
-  weight: ["300", "400", "500", "600", "700"],
+  variable: "--font-geist",
+  weight: ["400", "500", "600", "700"],
+});
+
+const plusJakartaSans = Plus_Jakarta_Sans({
+  subsets: ["latin"],
+  variable: "--font-plus-jakarta",
+  weight: ["500", "600", "700", "800"],
+});
+
+const geistMono = Geist_Mono({
+  subsets: ["latin"],
+  variable: "--font-geist-mono",
+  weight: ["400", "500", "600"],
 });
 
 const DEFAULT_TITLE = "Bhathiya Lakshan | Full Stack Software Engineer, Sri Lanka";
@@ -26,6 +47,8 @@ export const metadata: Metadata = {
     template: `%s | ${SITE_NAME}`,
   },
   description: DEFAULT_DESCRIPTION,
+  keywords: SEO_KEYWORDS,
+  category: "technology",
   applicationName: SITE_NAME,
   authors: [{ name: PERSON.name, url: SITE_URL }],
   creator: PERSON.name,
@@ -91,8 +114,8 @@ export const viewport: Viewport = {
   initialScale: 1,
   maximumScale: 5,
   themeColor: [
-    { media: "(prefers-color-scheme: light)", color: "#e6e4dc" },
-    { media: "(prefers-color-scheme: dark)", color: "#111111" },
+    { media: "(prefers-color-scheme: light)", color: "#fafafa" },
+    { media: "(prefers-color-scheme: dark)", color: "#0c0d10" },
   ],
 };
 
@@ -139,6 +162,8 @@ const siteGraph = {
         "Node.js",
         ".NET",
         "C#",
+        "Rust",
+        "FFmpeg",
         "Python",
         "PostgreSQL",
         "MySQL",
@@ -193,7 +218,11 @@ export default function RootLayout({
   children: React.ReactNode;
 }>) {
   return (
-    <html lang="en" className={spaceGrotesk.variable} suppressHydrationWarning>
+    <html
+      lang="en"
+      className={`${geist.variable} ${plusJakartaSans.variable} ${geistMono.variable}`}
+      suppressHydrationWarning
+    >
       <head>
         <JsonLd data={siteGraph} />
       </head>
@@ -204,6 +233,8 @@ export default function RootLayout({
           enableSystem
           disableTransitionOnChange
         >
+          <PageLoader />
+          <ScrollProgress />
           <BackgroundGlow />
           <div className="min-h-screen flex flex-col">
             <NavBar />

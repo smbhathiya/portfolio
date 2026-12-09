@@ -20,18 +20,17 @@ export function ProjectsSection() {
 
   useGSAP(
     () => {
-      gsap.set(".projects-header", { opacity: 0, y: 24 });
-      gsap.set(".project-card", { opacity: 0, y: 40, scale: 0.97 });
-      gsap.set(".projects-cta", { opacity: 0, y: 16 });
+      gsap.set(".projects-header", { opacity: 0, y: 20 });
+      gsap.set(".project-card", { opacity: 0, y: 26 });
 
       ScrollTrigger.create({
         trigger: ".projects-header",
-        start: "top 82%",
+        start: "top 84%",
         onEnter: () => {
           gsap.to(".projects-header", {
             opacity: 1,
             y: 0,
-            duration: 0.65,
+            duration: 0.6,
             ease: "power3.out",
           });
         },
@@ -45,26 +44,12 @@ export function ProjectsSection() {
             gsap.to(el, {
               opacity: 1,
               y: 0,
-              scale: 1,
-              duration: 0.6,
-              delay: (i % 3) * 0.1,
+              duration: 0.55,
+              delay: (i % 3) * 0.08,
               ease: "power3.out",
             });
           },
         });
-      });
-
-      ScrollTrigger.create({
-        trigger: ".projects-cta",
-        start: "top 90%",
-        onEnter: () => {
-          gsap.to(".projects-cta", {
-            opacity: 1,
-            y: 0,
-            duration: 0.55,
-            ease: "power3.out",
-          });
-        },
       });
     },
     { scope: sectionRef },
@@ -74,23 +59,31 @@ export function ProjectsSection() {
     <section
       id="projects"
       ref={sectionRef}
-      className="py-24 md:py-32 relative overflow-hidden"
+      className="py-24 md:py-32 relative overflow-hidden border-t border-border/60"
     >
-      <div className="container px-4 md:px-8 max-w-7xl mx-auto relative z-10">
+      <div className="container px-5 md:px-8 max-w-7xl mx-auto relative z-10">
         {/* Header */}
-        <div className="projects-header mb-16 md:mb-20 flex flex-col md:flex-row md:items-end md:justify-between gap-6">
-          <div>
-            <p className="text-xs md:text-sm font-semibold tracking-widest text-primary uppercase mb-3">
-              Work
+        <div className="projects-header mb-12 md:mb-16 flex flex-col md:flex-row md:items-end md:justify-between gap-6">
+          <div className="space-y-3">
+            <p className="font-mono text-xs font-medium tracking-widest text-muted-foreground uppercase">
+              04 / Selected Work
             </p>
-            <h2 className="text-5xl md:text-6xl font-bold tracking-tight">
+            <h2 className="font-display text-3xl sm:text-4xl md:text-5xl font-bold tracking-tight">
               Featured Projects
             </h2>
-            <p className="mt-4 text-muted-foreground text-sm md:text-base max-w-xl">
-              A selection of projects I&apos;ve designed and built - from solo
-              experiments to production systems.
+            <p className="text-muted-foreground text-sm md:text-base max-w-xl">
+              A curated selection of web applications and business systems I have
+              designed and engineered for production.
             </p>
           </div>
+
+          <Link
+            href="/projects"
+            className="group inline-flex items-center gap-2 text-xs font-medium rounded-full border border-border/80 bg-card/80 px-5 py-2.5 hover:border-foreground/30 hover:bg-accent transition-all duration-200 w-fit shrink-0"
+          >
+            View All Projects
+            <IconArrowUpRight className="w-4 h-4 text-muted-foreground group-hover:text-foreground transition-transform duration-200 group-hover:translate-x-0.5 group-hover:-translate-y-0.5" />
+          </Link>
         </div>
 
         {/* Featured project cards */}
@@ -98,17 +91,6 @@ export function ProjectsSection() {
           {featuredProjects.map((project) => (
             <ProjectCard key={project.id} project={project} />
           ))}
-        </div>
-
-        {/* View all CTA */}
-        <div className="projects-cta mt-14 flex justify-center">
-          <Link
-            href="/projects"
-            className="group inline-flex items-center gap-2 text-sm font-semibold glass px-6 py-3 rounded-lg hover:border-primary/30 transition-all duration-200"
-          >
-            View All Projects
-            <IconArrowUpRight className="w-4 h-4 transition-transform duration-200 group-hover:translate-x-0.5 group-hover:-translate-y-0.5" />
-          </Link>
         </div>
       </div>
     </section>

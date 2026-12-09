@@ -30,9 +30,9 @@ export function ModeToggle({
       aria-label="Toggle theme"
     >
       {isDark ? (
-        <IconSun className={`${iconSize} text-white/60`} />
+        <IconSun className={`${iconSize} text-foreground/75`} />
       ) : (
-        <IconMoon className={`${iconSize} text-black/60`} />
+        <IconMoon className={`${iconSize} text-foreground/75`} />
       )}
       <span className="sr-only">Toggle theme</span>
     </Button>
