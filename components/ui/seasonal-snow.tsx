@@ -20,7 +20,7 @@ import {
   IconFlag,
   IconX,
 } from "@tabler/icons-react";
-import { getCurrentSeason, VALID_SEASONS, type Season } from "@/lib/season";
+import { getCurrentSeason, type Season } from "@/lib/season";
 
 interface SeasonalContextValue {
   season: Season;
@@ -43,21 +43,10 @@ export function useSeasonal() {
 const STORAGE_KEY = "bhathiya_seasonal_fx";
 
 export function SeasonalProvider({ children }: { children: ReactNode }) {
-  const [season, setSeason] = useState<Season>(() => getCurrentSeason());
-  const [snowEnabled, setSnowEnabled] = useState(() => getCurrentSeason() !== null);
+  const season = getCurrentSeason();
+  const [snowEnabled, setSnowEnabled] = useState(() => season !== null);
 
-  // Allow instant preview via ?season=<festival>
   useEffect(() => {
-    const params = new URLSearchParams(window.location.search);
-    const override = params.get("season") as Exclude<Season, null> | null;
-    if (override && VALID_SEASONS.includes(override)) {
-      const t = window.setTimeout(() => {
-        setSeason(override);
-        setSnowEnabled(true);
-      }, 0);
-      return () => window.clearTimeout(t);
-    }
-
     if (!season) return;
     try {
       const saved = localStorage.getItem(STORAGE_KEY);
@@ -206,14 +195,10 @@ function SeasonalGreeting({ season }: { season: ActiveSeason }) {
   const { heading, lines, badgeClass, Icon } = meta[season];
 
   useEffect(() => {
-    const params = new URLSearchParams(window.location.search);
-    const isPreview = Boolean(params.get("season"));
-    if (!isPreview) {
-      try {
-        if (sessionStorage.getItem(`${GREETING_DISMISSED_KEY}_${season}`)) return;
-      } catch {
-        // Ignore storage errors
-      }
+    try {
+      if (sessionStorage.getItem(`${GREETING_DISMISSED_KEY}_${season}`)) return;
+    } catch {
+      // Ignore storage errors
     }
 
     const timer = window.setTimeout(() => setVisible(true), 1250);
@@ -239,7 +224,7 @@ function SeasonalGreeting({ season }: { season: ActiveSeason }) {
           exit={{ opacity: 0, y: 12, scale: 0.96 }}
           transition={{ duration: 0.35, ease: [0.22, 1, 0.36, 1] }}
           aria-label="Seasonal greeting"
-          className="fixed bottom-20 left-4 right-4 sm:right-auto sm:left-6 md:bottom-6 z-50 sm:max-w-[390px] rounded-2xl border border-border/80 bg-card/85 px-4 py-3.5 shadow-lg"
+          className="fixed bottom-4 left-4 right-4 sm:right-auto sm:left-6 md:bottom-6 z-50 sm:max-w-[390px] rounded-2xl border border-border/80 bg-card/85 px-4 py-3.5 shadow-lg"
         >
           <div className="flex items-start gap-3">
             <div

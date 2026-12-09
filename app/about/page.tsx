@@ -143,7 +143,7 @@ export default function AboutPage() {
 
             <div className="flex flex-wrap items-center gap-3 pt-2">
               <Link
-                href="/#contact"
+                href="/contact"
                 className="inline-flex items-center gap-2 rounded-full bg-primary text-primary-foreground px-5 py-2.5 text-sm font-medium hover:bg-primary/90 transition-colors"
               >
                 Get in Touch

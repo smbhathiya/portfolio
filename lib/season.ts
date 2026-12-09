@@ -8,19 +8,6 @@ export type Season =
   | "deepavali"
   | null;
 
-export const VALID_SEASONS: Exclude<Season, null>[] = [
-  "christmas",
-  "new-year",
-  "independence",
-  "eid",
-  "avurudu",
-  "vesak",
-  "deepavali",
-];
-
-// Set to any Season to force-preview; leave null for automatic calendar scheduling.
-const PREVIEW_SEASON: Season = "deepavali";
-
 /**
  * Multi-year lunar holiday lookup (2026–2030), stored as [month (1-12), day].
  * Each lunar holiday activates for a 3-day window (day - 1 through day + 1).
@@ -81,8 +68,6 @@ function isWithinLunarWindow(
  * - Dec 27 – Jan 5: "new-year" (New Year Midnight Violet & Starlight)
  */
 export function getCurrentSeason(date: Date = new Date()): Season {
-  if (PREVIEW_SEASON) return PREVIEW_SEASON;
-
   const month = date.getMonth(); // 0 = Jan, 11 = Dec
   const day = date.getDate();
 

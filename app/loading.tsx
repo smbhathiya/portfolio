@@ -5,10 +5,10 @@ export default function Loading() {
       role="status"
       aria-label="Loading page"
     >
-      <div className="inline-flex items-center gap-2 rounded-lg border border-border/80 bg-card/80 px-4 py-2.5">
-        <span className="text-status">$</span>
-        <span className="text-foreground">loading route</span>
-        <span className="inline-block w-1.5 h-3.5 bg-foreground/80 animate-pulse" />
+      <div className="inline-flex items-center gap-2">
+        <span className="text-status">&gt;</span>
+        <span className="text-foreground tracking-wider">loading</span>
+        <span className="inline-block w-1.5 h-4 bg-foreground/80 animate-pulse" />
       </div>
     </div>
   );

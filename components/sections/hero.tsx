@@ -191,13 +191,6 @@ export function HeroSection() {
     { scope: sectionRef },
   );
 
-  const scrollToContact = (e: MouseEvent<HTMLAnchorElement>) => {
-    const el = document.getElementById("contact");
-    if (!el) return;
-    e.preventDefault();
-    window.scrollTo({ top: el.offsetTop - 76, behavior: "smooth" });
-  };
-
   return (
     <section
       id="home"
@@ -285,10 +278,10 @@ export function HeroSection() {
                     className="h-11 sm:h-12 px-4 sm:px-6 rounded-full text-xs sm:text-sm font-medium tracking-wide group cursor-pointer shadow-sm"
                     asChild
                   >
-                    <a href="#contact" onClick={scrollToContact}>
+                    <Link href="/contact">
                       <span className="truncate">Let&apos;s Talk</span>
                       <IconArrowRight className="ml-1.5 sm:ml-2 w-4 h-4 shrink-0 group-hover:translate-x-1 transition-transform" />
-                    </a>
+                    </Link>
                   </Button>
 
                   <Button

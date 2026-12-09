@@ -222,22 +222,37 @@
   mask-image: radial-gradient(ellipse 75% 65% at 50% 40%, black 25%, transparent 78%);
 }
 
-/* Crisp frosted navigation bar */
+/* Seamless transparent blur navigation bar */
 @utility glass-frosted {
-  background-color: color-mix(in srgb, var(--background) 80%, transparent);
-  border: 1px solid color-mix(in srgb, var(--foreground) 8%, transparent);
-  backdrop-filter: blur(20px) saturate(160%);
-  box-shadow:
-    inset 0 1px 0 0 color-mix(in srgb, white 70%, transparent),
-    0 4px 24px -8px rgb(0 0 0 / 0.06);
+  background-color: transparent;
+  backdrop-filter: blur(18px) saturate(140%);
 }
 
 .dark .glass-frosted {
-  background-color: color-mix(in srgb, var(--background) 76%, transparent);
-  border-color: rgb(255 255 255 / 0.08);
-  box-shadow:
-    inset 0 1px 0 0 rgb(255 255 255 / 0.06),
-    0 8px 28px -8px rgb(0 0 0 / 0.55);
+  background-color: transparent;
+}
+
+/* Seasonal top navbar frosted tints */
+[data-season="winter"] .glass-frosted {
+  border-color: rgb(186 226 255 / 0.32);
+}
+[data-season="new-year"] .glass-frosted {
+  border-color: rgb(196 181 253 / 0.3);
+}
+[data-season="avurudu"] .glass-frosted {
+  border-color: rgb(251 191 36 / 0.3);
+}
+[data-season="vesak"] .glass-frosted {
+  border-color: rgb(253 230 138 / 0.32);
+}
+[data-season="deepavali"] .glass-frosted {
+  border-color: rgb(244 114 182 / 0.3);
+}
+[data-season="eid"] .glass-frosted {
+  border-color: rgb(110 231 183 / 0.3);
+}
+[data-season="independence"] .glass-frosted {
+  border-color: rgb(248 168 150 / 0.3);
 }
 
 .glass-edge-b {

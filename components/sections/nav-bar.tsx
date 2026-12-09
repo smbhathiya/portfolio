@@ -10,121 +10,84 @@ import Link from "next/link";
 import Image from "next/image";
 import logoImg from "@/public/logo.png";
 import { usePathname } from "next/navigation";
-import { Button } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
-import { motion } from "framer-motion";
-import {
-  IconHome2,
-  IconUser,
-  IconBriefcase,
-  IconLayoutGrid,
-  IconMail,
-  IconArrowUpRight,
-  IconSnowflake,
-  IconSparkles,
-  IconSunHigh,
-  IconFlame,
-  IconMoonStars,
-  IconFlag,
-  IconFlower,
-} from "@tabler/icons-react";
+import { AnimatePresence, motion } from "framer-motion";
+import { IconMenu2, IconX, IconArrowUpRight } from "@tabler/icons-react";
 import { useSeasonal } from "@/components/ui/seasonal-snow";
+import type { Season } from "@/lib/season";
+
+const drawerSeasonGlow: Record<Exclude<Season, null> | "default", string> = {
+  default: "from-sky-300/18 dark:from-sky-300/12",
+  christmas: "from-sky-300/25 dark:from-sky-400/18",
+  "new-year": "from-violet-400/24 dark:from-violet-400/18",
+  avurudu: "from-orange-400/24 dark:from-amber-400/18",
+  vesak: "from-yellow-300/24 dark:from-yellow-200/16",
+  deepavali: "from-fuchsia-400/24 dark:from-fuchsia-500/18",
+  eid: "from-emerald-400/24 dark:from-emerald-400/18",
+  independence: "from-red-400/20 dark:from-amber-400/16",
+};
 
 const navItems = [
-  { href: "#home", label: "Home", icon: IconHome2 },
-  { href: "/about", label: "About", icon: IconUser },
-  { href: "/services", label: "Services", icon: IconBriefcase },
-  { href: "/projects", label: "Projects", icon: IconLayoutGrid },
-  { href: "#contact", label: "Contact", icon: IconMail },
+  { href: "/", label: "Home" },
+  { href: "/about", label: "About" },
+  { href: "/services", label: "Services" },
+  { href: "/projects", label: "Projects" },
+  { href: "/contact", label: "Contact" },
 ];
 
-const NAVBAR_HEIGHT = 76;
+const mobileNavItems = [
+  { href: "/", label: "Home" },
+  { href: "/about", label: "About" },
+  { href: "/services", label: "Services" },
+  { href: "/projects", label: "Projects" },
+  { href: "/uses", label: "Uses" },
+  { href: "/contact", label: "Contact" },
+];
 
 export function NavBar() {
   const pathname = usePathname();
-  const isHome = pathname === "/";
-  const { season, isWinter, snowEnabled, toggleSnow } = useSeasonal();
-  const [activeSection, setActiveSection] = useState("#home");
-  const [scrolled, setScrolled] = useState(false);
+  const { season, snowEnabled } = useSeasonal();
+  const [mobileOpen, setMobileOpen] = useState(false);
+  const activeDrawerGlow =
+    drawerSeasonGlow[snowEnabled && season ? season : "default"];
 
+  // Lock body scroll while mobile drawer is open
   useEffect(() => {
-    const onScrollState = () => setScrolled(window.scrollY > 16);
-    window.addEventListener("scroll", onScrollState, { passive: true });
-    onScrollState();
-    return () => window.removeEventListener("scroll", onScrollState);
-  }, []);
-
-  useEffect(() => {
-    if (!isHome) {
-      if (pathname.startsWith("/projects")) setActiveSection("/projects");
-      else if (pathname.startsWith("/services")) setActiveSection("/services");
-      else if (pathname.startsWith("/about")) setActiveSection("/about");
-      else setActiveSection("");
-      return;
-    }
-
-    const handleScroll = () => {
-      let closestIdx = 0;
-      let minDist = Number.POSITIVE_INFINITY;
-      navItems.forEach((item, idx) => {
-        if (!item.href.startsWith("#")) return;
-        const el = document.getElementById(item.href.replace("#", ""));
-        if (el) {
-          const dist = Math.abs(
-            el.getBoundingClientRect().top - NAVBAR_HEIGHT - 20,
-          );
-          if (dist < minDist) {
-            minDist = dist;
-            closestIdx = idx;
-          }
-        }
-      });
-      setActiveSection(navItems[closestIdx].href);
+    if (!mobileOpen) return;
+    const prev = document.body.style.overflow;
+    document.body.style.overflow = "hidden";
+    const onKeyDown = (e: KeyboardEvent) => {
+      if (e.key === "Escape") setMobileOpen(false);
     };
+    window.addEventListener("keydown", onKeyDown);
+    return () => {
+      document.body.style.overflow = prev;
+      window.removeEventListener("keydown", onKeyDown);
+    };
+  }, [mobileOpen]);
 
-    window.addEventListener("scroll", handleScroll, { passive: true });
-    handleScroll();
-    return () => window.removeEventListener("scroll", handleScroll);
-  }, [isHome, pathname]);
-
-  const scrollTo = (href: string) => {
-    const el = document.getElementById(href.replace("#", ""));
-    if (el)
-      window.scrollTo({
-        top: el.offsetTop - NAVBAR_HEIGHT,
-        behavior: "smooth",
-      });
+  const isActivePath = (href: string) => {
+    if (href === "/") return pathname === "/";
+    return pathname === href || pathname.startsWith(`${href}/`);
   };
 
-  const resolveHref = (href: string) => {
-    if (!href.startsWith("#")) return href;
-    return isHome ? href : `/${href}`;
-  };
-
-  const handleDesktopNavClick = (
-    e: MouseEvent<HTMLAnchorElement>,
-    href: string,
-  ) => {
-    if (!href.startsWith("#") || !isHome) return;
-    e.preventDefault();
-    scrollTo(href);
+  const handleHomeClick = (e: MouseEvent<HTMLAnchorElement>, href: string) => {
+    if (href === "/" && pathname === "/") {
+      e.preventDefault();
+      window.scrollTo({ top: 0, behavior: "smooth" });
+    }
+    setMobileOpen(false);
   };
 
   return (
     <>
-      {/* ─── Desktop / Mobile top header ─── */}
-      <header
-        className={cn(
-          "fixed top-0 left-0 right-0 z-50 h-16 md:h-[72px] transition-all duration-300",
-          scrolled
-            ? "glass-frosted glass-edge-b"
-            : "bg-transparent border-b border-transparent",
-        )}
-      >
+      {/* ─── Top Header (Seamless Transparent Blur on Desktop & Mobile) ─── */}
+      <header className="fixed top-0 left-0 right-0 z-50 h-16 md:h-[72px] glass-frosted border-0! transition-all duration-300">
         <div className="container max-w-7xl mx-auto h-full px-5 md:px-8 flex items-center justify-between">
           {/* Brand wordmark */}
           <Link
             href="/"
+            onClick={(e) => handleHomeClick(e, "/")}
             className="flex items-center gap-2.5 group cursor-pointer"
           >
             <Image
@@ -135,7 +98,7 @@ export function NavBar() {
               className="h-6 w-auto invert dark:invert-0 transition-transform duration-200 group-hover:scale-105"
               priority
             />
-            <span className="font-display text-sm font-semibold tracking-tight text-foreground">
+            <span className="font-display text-sm font-bold uppercase tracking-wider text-foreground">
               Bhathiya<span className="text-muted-foreground">.dev</span>
             </span>
           </Link>
@@ -146,17 +109,12 @@ export function NavBar() {
             className="hidden md:flex items-center gap-1"
           >
             {navItems.map((item) => {
-              const isActive = activeSection === item.href;
+              const isActive = isActivePath(item.href);
               return (
                 <Link
                   key={item.href}
-                  href={resolveHref(item.href)}
-                  onClick={(e) =>
-                    handleDesktopNavClick(
-                      e as MouseEvent<HTMLAnchorElement>,
-                      item.href,
-                    )
-                  }
+                  href={item.href}
+                  onClick={(e) => handleHomeClick(e, item.href)}
                   className={cn(
                     "relative px-3.5 py-2 text-[13px] font-medium tracking-normal transition-colors duration-200",
                     isActive
@@ -181,122 +139,110 @@ export function NavBar() {
             })}
           </nav>
 
-          {/* Right controls */}
-          <div className="flex items-center gap-2 sm:gap-2.5">
-            <Button
-              size="sm"
-              className="h-8 sm:h-9 px-3.5 sm:px-4 rounded-full text-[11px] sm:text-xs font-medium tracking-wide gap-1 sm:gap-1.5"
-              asChild
-            >
-              <a
-                href="https://wa.me/94758041606"
-                target="_blank"
-                rel="noopener noreferrer"
-              >
-                Hire Me
-                <IconArrowUpRight className="w-3.5 h-3.5" />
-              </a>
-            </Button>
-
-            {isWinter && season && (
-              <button
-                type="button"
-                onClick={toggleSnow}
-                aria-label={
-                  snowEnabled
-                    ? "Disable seasonal effects"
-                    : "Enable seasonal effects"
-                }
-                title={`Seasonal theme (${season}): ${snowEnabled ? "On" : "Off"}`}
-                className={cn(
-                  "h-8 w-8 sm:h-9 sm:w-9 rounded-full border flex items-center justify-center transition-all duration-200 cursor-pointer",
-                  snowEnabled
-                    ? season === "avurudu"
-                      ? "border-orange-400/45 bg-orange-400/12 text-orange-500 dark:text-amber-300"
-                      : season === "new-year"
-                        ? "border-violet-400/45 bg-violet-400/12 text-violet-500 dark:text-violet-300"
-                        : season === "vesak"
-                          ? "border-yellow-400/45 bg-yellow-400/12 text-yellow-600 dark:text-yellow-200"
-                          : season === "deepavali"
-                            ? "border-fuchsia-400/45 bg-fuchsia-400/12 text-fuchsia-500 dark:text-fuchsia-300"
-                            : season === "eid"
-                              ? "border-emerald-400/45 bg-emerald-400/12 text-emerald-600 dark:text-emerald-300"
-                              : season === "independence"
-                                ? "border-red-400/45 bg-red-400/12 text-red-500 dark:text-red-300"
-                                : "border-sky-400/40 bg-sky-400/10 text-sky-500 dark:text-sky-300"
-                    : "border-border/70 bg-card/60 text-muted-foreground hover:text-foreground hover:bg-accent",
-                )}
-              >
-                {season === "avurudu" ? (
-                  <IconSunHigh className="h-4 w-4" />
-                ) : season === "new-year" ? (
-                  <IconSparkles className="h-4 w-4" />
-                ) : season === "vesak" ? (
-                  <IconFlower className="h-4 w-4" />
-                ) : season === "deepavali" ? (
-                  <IconFlame className="h-4 w-4" />
-                ) : season === "eid" ? (
-                  <IconMoonStars className="h-4 w-4" />
-                ) : season === "independence" ? (
-                  <IconFlag className="h-4 w-4" />
-                ) : (
-                  <IconSnowflake className="h-4 w-4" />
-                )}
-              </button>
-            )}
-
+          {/* Right controls: theme toggle + mobile drawer trigger */}
+          <div className="flex items-center gap-2">
             <ModeToggle
-              className="h-8 w-8 sm:h-9 sm:w-9 rounded-full border border-border/70 bg-card/60 hover:bg-accent transition-colors"
+              className="h-9 w-9 rounded-full border border-border/70 bg-card/60 hover:bg-accent transition-colors"
               iconSize="h-4 w-4"
             />
+
+            <button
+              type="button"
+              onClick={() => setMobileOpen((prev) => !prev)}
+              aria-label={mobileOpen ? "Close menu" : "Open menu"}
+              aria-expanded={mobileOpen}
+              className="md:hidden h-9 w-9 rounded-full border border-border/70 bg-card/60 flex items-center justify-center text-foreground hover:bg-accent transition-colors cursor-pointer"
+            >
+              {mobileOpen ? (
+                <IconX className="h-4 w-4" />
+              ) : (
+                <IconMenu2 className="h-4 w-4" />
+              )}
+            </button>
           </div>
         </div>
       </header>
 
-      {/* ─── Mobile bottom navigation ─── */}
-      <nav
-        className="fixed bottom-0 left-0 right-0 z-50 md:hidden"
-        aria-label="Mobile navigation"
-      >
-        <div className="glass-frosted glass-edge-t relative px-1.5 pt-1.5 pb-[calc(8px+env(safe-area-inset-bottom,0px))]">
-          <div className="flex items-center justify-between">
-            {navItems.map((item) => {
-              const Icon = item.icon;
-              const isActive = activeSection === item.href;
-              return (
-                <Link
-                  key={item.href}
-                  href={resolveHref(item.href)}
-                  onClick={(e) => {
-                    if (item.href.startsWith("#") && isHome) {
-                      e.preventDefault();
-                      scrollTo(item.href);
-                    }
-                  }}
-                  className={cn(
-                    "relative flex-1 flex flex-col items-center justify-center gap-1 py-1.5 min-h-[48px] rounded-xl transition-colors duration-200",
-                    isActive ? "text-foreground" : "text-muted-foreground",
-                  )}
-                  aria-label={item.label}
-                >
-                  {isActive && (
-                    <span className="absolute -top-1.5 h-0.5 w-6 rounded-full bg-primary" />
-                  )}
-                  <Icon
-                    className={cn(
-                      "relative z-10 transition-transform duration-200",
-                      isActive ? "w-5 h-5 scale-105" : "w-5 h-5 opacity-75",
-                    )}
-                  />
-                  <span className="relative z-10 text-[10px] font-medium tracking-wide leading-none">
-                    {item.label}
-                  </span>
-                </Link>
-              );
-            })}
-          </div>
-        </div>
-      </nav>
+      {/* ─── Modern Mobile Navigation Drawer (Frosted Glass + Seasonal Glow) ─── */}
+      <AnimatePresence>
+        {mobileOpen && (
+          <motion.div
+            key="mobile-drawer"
+            initial={{ opacity: 0 }}
+            animate={{ opacity: 1 }}
+            exit={{ opacity: 0 }}
+            transition={{ duration: 0.24 }}
+            className="fixed inset-0 z-40 md:hidden bg-background/72 dark:bg-background/68 backdrop-blur-2xl backdrop-saturate-150 pt-20 pb-8 px-6 flex flex-col justify-between overflow-y-auto"
+          >
+            {/* Seasonal ambient tint inside frosted drawer */}
+            <div
+              aria-hidden="true"
+              className={`pointer-events-none fixed top-0 right-0 w-72 h-72 rounded-full bg-radial ${activeDrawerGlow} via-transparent to-transparent blur-3xl`}
+            />
+            <div
+              aria-hidden="true"
+              className={`pointer-events-none fixed bottom-0 left-0 w-72 h-72 rounded-full bg-radial ${activeDrawerGlow} via-transparent to-transparent blur-3xl`}
+            />
+
+            <nav
+              aria-label="Mobile navigation"
+              className="relative z-10 flex flex-col pt-4"
+            >
+              {mobileNavItems.map((item, i) => {
+                const isActive = isActivePath(item.href);
+                return (
+                  <motion.div
+                    key={item.href}
+                    initial={{ opacity: 0, x: -12 }}
+                    animate={{ opacity: 1, x: 0 }}
+                    transition={{
+                      duration: 0.25,
+                      delay: 0.03 * i,
+                      ease: "easeOut",
+                    }}
+                  >
+                    <Link
+                      href={item.href}
+                      onClick={(e) => handleHomeClick(e, item.href)}
+                      className={cn(
+                        "flex items-center justify-between py-4 border-b border-border/60 group transition-colors",
+                        isActive
+                          ? "text-foreground"
+                          : "text-muted-foreground hover:text-foreground",
+                      )}
+                    >
+                      <span className="font-display text-2xl font-semibold tracking-tight">
+                        {item.label}
+                      </span>
+                      <IconArrowUpRight
+                        className={cn(
+                          "w-5 h-5 transition-transform duration-200",
+                          isActive
+                            ? "text-foreground"
+                            : "text-muted-foreground/40 group-hover:text-foreground group-hover:translate-x-0.5 group-hover:-translate-y-0.5",
+                        )}
+                      />
+                    </Link>
+                  </motion.div>
+                );
+              })}
+            </nav>
+
+            {/* Drawer footer info */}
+            <div className="relative z-10 pt-8 space-y-3">
+              <div className="inline-flex items-center gap-2 rounded-full border border-border/80 bg-card/70 px-3.5 py-1.5">
+                <span className="h-2 w-2 rounded-full bg-status" />
+                <span className="font-mono text-[11px] uppercase tracking-wider text-muted-foreground">
+                  Available for opportunities
+                </span>
+              </div>
+              <p className="font-mono text-[11px] text-muted-foreground/70">
+                info@bhathiya.dev · Kadawatha, Sri Lanka
+              </p>
+            </div>
+          </motion.div>
+        )}
+      </AnimatePresence>
     </>
   );
 }

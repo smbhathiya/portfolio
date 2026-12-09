@@ -16,7 +16,7 @@ const links = [
   { href: "/", label: "Home", icon: IconArrowLeft },
   { href: "/services", label: "Services", icon: IconBriefcase },
   { href: "/projects", label: "Projects", icon: IconLayoutGrid },
-  { href: "/#contact", label: "Contact", icon: IconMail },
+  { href: "/contact", label: "Contact", icon: IconMail },
 ];
 
 export default function NotFound() {

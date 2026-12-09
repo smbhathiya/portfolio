@@ -68,7 +68,7 @@ const socials = [
 
 type FormStatus = "idle" | "loading" | "success" | "error";
 
-export function ContactSection() {
+export function ContactSection({ standalone = false }: { standalone?: boolean }) {
   const sectionRef = useRef<HTMLElement>(null);
   const formRef = useRef<HTMLFormElement>(null);
   const [status, setStatus] = useState<FormStatus>("idle");
@@ -148,17 +148,27 @@ export function ContactSection() {
     <section
       id="contact"
       ref={sectionRef}
-      className="py-16 md:py-28 relative overflow-x-clip border-t border-border/60"
+      className={
+        standalone
+          ? "py-8 md:py-12 relative overflow-x-clip"
+          : "py-16 md:py-28 relative overflow-x-clip border-t border-border/60"
+      }
     >
       <div className="container px-5 md:px-8 max-w-7xl mx-auto relative z-10">
         {/* Header */}
         <div className="contact-header mb-12 md:mb-16 max-w-xl space-y-3">
           <p className="font-mono text-xs font-medium tracking-widest text-muted-foreground uppercase">
-            05 / Contact
+            {standalone ? "Get in Touch" : "05 / Contact"}
           </p>
-          <h2 className="font-display text-3xl sm:text-4xl md:text-5xl font-bold tracking-tight">
-            Let&apos;s Connect
-          </h2>
+          {standalone ? (
+            <h1 className="font-display text-4xl sm:text-5xl md:text-6xl font-bold tracking-tight">
+              Let&apos;s Connect
+            </h1>
+          ) : (
+            <h2 className="font-display text-3xl sm:text-4xl md:text-5xl font-bold tracking-tight">
+              Let&apos;s Connect
+            </h2>
+          )}
           <p className="text-muted-foreground text-sm md:text-base leading-relaxed">
             Have a project in mind, need technical leadership, or want to
             discuss a role? Reach out directly.

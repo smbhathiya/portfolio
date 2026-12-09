@@ -13,7 +13,15 @@ import {
   IconBrandFacebook,
   IconMail,
   IconArrowUpRight,
+  IconSnowflake,
+  IconSparkles,
+  IconSunHigh,
+  IconFlower,
+  IconFlame,
+  IconMoonStars,
+  IconFlag,
 } from "@tabler/icons-react";
+import { useSeasonal } from "@/components/ui/seasonal-snow";
 
 const navLinks = [
   { name: "Home", href: "/" },
@@ -21,7 +29,7 @@ const navLinks = [
   { name: "Services", href: "/services" },
   { name: "Projects", href: "/projects" },
   { name: "Uses", href: "/uses" },
-  { name: "Contact", href: "#contact" },
+  { name: "Contact", href: "/contact" },
 ];
 
 const socials = [
@@ -51,6 +59,22 @@ export function Footer() {
   const currentYear = new Date().getFullYear();
   const pathname = usePathname();
   const isHome = pathname === "/";
+  const { season, isWinter, snowEnabled, toggleSnow } = useSeasonal();
+
+  const SeasonIcon =
+    season === "avurudu"
+      ? IconSunHigh
+      : season === "new-year"
+        ? IconSparkles
+        : season === "vesak"
+          ? IconFlower
+          : season === "deepavali"
+            ? IconFlame
+            : season === "eid"
+              ? IconMoonStars
+              : season === "independence"
+                ? IconFlag
+                : IconSnowflake;
 
   const resolveHref = (href: string) => {
     if (!href.startsWith("#")) return href;
@@ -72,7 +96,7 @@ export function Footer() {
                 className="h-7 w-auto invert dark:invert-0 transition-transform duration-200 group-hover:scale-105"
               />
               <div>
-                <p className="font-display text-base font-bold tracking-tight leading-none">
+                <p className="font-display text-base font-bold uppercase tracking-wider leading-none">
                   Bhathiya<span className="text-muted-foreground">.dev</span>
                 </p>
                 <p className="font-mono text-[10px] uppercase tracking-widest text-muted-foreground mt-1">
@@ -147,7 +171,7 @@ export function Footer() {
             </div>
 
             <Link
-              href={resolveHref("#contact")}
+              href="/contact"
               className="group inline-flex items-center gap-1.5 text-xs font-medium rounded-full border border-border/80 bg-background/80 px-4 py-2 hover:border-foreground/30 hover:bg-accent transition-all duration-200 mt-1"
             >
               Start a project
@@ -157,13 +181,31 @@ export function Footer() {
         </div>
 
         {/* Bottom bar */}
-        <div className="border-t border-border/60 pt-6 pb-28 md:pb-6 flex flex-col sm:flex-row items-center justify-between gap-3">
+        <div className="border-t border-border/60 py-6 flex flex-col sm:flex-row items-center justify-between gap-3">
           <p className="text-xs text-muted-foreground">
             &copy; {currentYear} Bhathiya Lakshan. All rights reserved.
           </p>
-          <p className="font-mono text-[11px] text-muted-foreground/70">
-            Built with Next.js &amp; TypeScript
-          </p>
+
+          <div className="flex items-center gap-3">
+            {isWinter && season && (
+              <button
+                type="button"
+                onClick={toggleSnow}
+                aria-label={
+                  snowEnabled
+                    ? "Disable seasonal effects"
+                    : "Enable seasonal effects"
+                }
+                className="inline-flex items-center gap-1.5 rounded-full border border-border/80 bg-background/70 px-2.5 py-1 font-mono text-[10px] uppercase tracking-wider text-muted-foreground hover:text-foreground hover:border-foreground/30 transition-colors cursor-pointer"
+              >
+                <SeasonIcon className="h-3 w-3" />
+                <span>Effects: {snowEnabled ? "On" : "Off"}</span>
+              </button>
+            )}
+            <p className="font-mono text-[11px] text-muted-foreground/70">
+              Built with Next.js &amp; TypeScript
+            </p>
+          </div>
         </div>
       </div>
 
