@@ -66,7 +66,7 @@ export function ProjectsSection() {
         <div className="projects-header mb-12 md:mb-16 flex flex-col md:flex-row md:items-end md:justify-between gap-6">
           <div className="space-y-3">
             <p className="font-mono text-xs font-medium tracking-widest text-muted-foreground uppercase">
-              03 / Selected Work
+              04 / Selected Work
             </p>
             <h2 className="font-display text-3xl sm:text-4xl md:text-5xl font-bold tracking-tight">
               Featured Projects

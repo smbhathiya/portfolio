@@ -5,7 +5,13 @@ import Link from "next/link";
 // Static import: transparent background cutout PNG with immutable hashed cache.
 import heroPhoto from "@/public/me-nobg.png";
 import { Button } from "@/components/ui/button";
-import { motion, useScroll, useTransform } from "framer-motion";
+import {
+  motion,
+  useMotionValue,
+  useScroll,
+  useSpring,
+  useTransform,
+} from "framer-motion";
 import { useRef, type MouseEvent } from "react";
 import { useGSAP } from "@gsap/react";
 import gsap from "gsap";
@@ -56,6 +62,27 @@ export function HeroSection() {
   const { scrollY } = useScroll();
   const scrollIndicatorOpacity = useTransform(scrollY, [0, 260], [1, 0]);
 
+  // Subtle spring mouse parallax for the portrait halo & pills
+  const mouseX = useMotionValue(0);
+  const mouseY = useMotionValue(0);
+  const smoothX = useSpring(mouseX, { stiffness: 120, damping: 24 });
+  const smoothY = useSpring(mouseY, { stiffness: 120, damping: 24 });
+  const haloX = useTransform(smoothX, [-0.5, 0.5], [-16, 16]);
+  const haloY = useTransform(smoothY, [-0.5, 0.5], [-12, 12]);
+  const pillsX = useTransform(smoothX, [-0.5, 0.5], [6, -6]);
+  const pillsY = useTransform(smoothY, [-0.5, 0.5], [4, -4]);
+
+  const handleHeroMouseMove = (e: MouseEvent<HTMLElement>) => {
+    const rect = e.currentTarget.getBoundingClientRect();
+    mouseX.set((e.clientX - rect.left) / rect.width - 0.5);
+    mouseY.set((e.clientY - rect.top) / rect.height - 0.5);
+  };
+
+  const handleHeroMouseLeave = () => {
+    mouseX.set(0);
+    mouseY.set(0);
+  };
+
   useGSAP(
     () => {
       // Keep the LCP portrait visible immediately; subtle settle-in motion only.
@@ -95,6 +122,8 @@ export function HeroSection() {
     <section
       id="home"
       ref={sectionRef}
+      onMouseMove={handleHeroMouseMove}
+      onMouseLeave={handleHeroMouseLeave}
       className="min-h-screen relative overflow-hidden flex items-center"
     >
       {/* Subtle architectural dot grid */}
@@ -218,8 +247,9 @@ export function HeroSection() {
             <div className="order-1 lg:order-2 lg:col-span-5 flex justify-center">
               <div className="hero-portrait relative w-full max-w-[340px] sm:max-w-[400px] lg:max-w-[460px]">
                 {/* Soft borderless ambient halo directly on the page canvas */}
-                <div
-                  className="absolute top-[12%] left-1/2 -translate-x-1/2 w-[85%] aspect-square rounded-full bg-radial from-foreground/[0.08] dark:from-white/[0.09] via-transparent to-transparent blur-3xl pointer-events-none"
+                <motion.div
+                  style={{ x: haloX, y: haloY }}
+                  className="absolute top-[12%] left-1/2 -translate-x-1/2 w-[85%] aspect-square rounded-full bg-radial from-foreground/[0.09] dark:from-white/[0.1] via-transparent to-transparent blur-3xl pointer-events-none animate-ambient-float"
                   aria-hidden="true"
                 />
 
@@ -242,7 +272,10 @@ export function HeroSection() {
                 </div>
 
                 {/* Minimal floating credential row below the fade */}
-                <div className="relative z-20 -mt-5 flex items-center justify-center gap-3">
+                <motion.div
+                  style={{ x: pillsX, y: pillsY }}
+                  className="relative z-20 -mt-5 flex items-center justify-center gap-3"
+                >
                   <span className="inline-flex items-center gap-1.5 rounded-full border border-border/70 bg-background/80 backdrop-blur-md px-3.5 py-1.5 text-xs font-medium text-foreground shadow-2xs">
                     <IconBriefcase className="w-3.5 h-3.5 text-muted-foreground shrink-0" />
                     Software Engineer
@@ -251,7 +284,7 @@ export function HeroSection() {
                     <IconMapPin className="w-3.5 h-3.5 shrink-0" />
                     Sri Lanka
                   </span>
-                </div>
+                </motion.div>
               </div>
             </div>
           </div>

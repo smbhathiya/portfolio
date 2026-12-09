@@ -32,6 +32,30 @@ export const OG_IMAGE = {
   alt: "Bhathiya Lakshan - Software Engineer & Full Stack Developer in Sri Lanka",
 };
 
+export const SEO_KEYWORDS = [
+  "Bhathiya Lakshan",
+  "Bhathiya.dev",
+  "smbhathiya",
+  "Full Stack Software Engineer Sri Lanka",
+  "Software Engineer Sri Lanka",
+  "Next.js Developer Sri Lanka",
+  "React TypeScript Developer",
+  "Node.js Developer Sri Lanka",
+  ".NET Backend Developer",
+  "Custom Software Development Sri Lanka",
+  "LMS Development Sri Lanka",
+  "Payroll Software Developer",
+  "Custom CRM Development",
+  "PostgreSQL Developer",
+  "Vercel Cloudflare Infrastructure",
+  "Web Application Developer Colombo",
+  "Freelance Software Engineer Sri Lanka",
+  "Rust Desktop Developer",
+  "Beez Video Studio",
+  "Beez PDF Studio",
+  "PDF Decoder",
+];
+
 export const absoluteUrl = (path = "/") =>
   path.startsWith("http") ? path : `${SITE_URL}${path === "/" ? "" : path}`;
 

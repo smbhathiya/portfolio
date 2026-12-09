@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import { IconLock } from "@tabler/icons-react";
 import projectsData, { getPublicProjects } from "@/data/projects";
-import { ProjectCard } from "@/components/projects/project-card";
+import { ProjectsFilterGrid } from "@/components/projects/projects-filter-grid";
 import { JsonLd } from "@/components/json-ld";
 import { OG_IMAGE, SITE_URL, absoluteUrl } from "@/lib/site";
 
@@ -83,13 +83,9 @@ export default function ProjectsPage() {
           </p>
         </div>
 
-        {/* Featured project cards */}
+        {/* Featured project cards with filter & search */}
         <h2 className="sr-only">Featured projects</h2>
-        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6 mb-24">
-          {featuredProjects.map((project) => (
-            <ProjectCard key={project.id} project={project} />
-          ))}
-        </div>
+        <ProjectsFilterGrid projects={featuredProjects} />
 
         {/* Professional / internal work */}
         {internalProjects.length > 0 && (

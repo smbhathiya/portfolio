@@ -75,6 +75,69 @@ const projectsData: Project[] = [
     isInternal: true,
   },
   {
+    id: 17,
+    slug: "beez-video-studio",
+    metaDescription:
+      "Beez Video Studio is a fast, offline Windows desktop video editor, compressor and converter built in Rust with FFmpeg, featuring a timeline, filmstrip and audio waveform.",
+    title: "Beez Video Studio",
+    description:
+      "A fast, 100% local desktop application for compressing, converting, and editing videos, engineered in Rust with FFmpeg. Features a unified studio layout with a Media Bin, real-time Viewer, Inspector, and a multi-track Timeline with V1 filmstrip, A1 waveform, and In/Out trimming.",
+    images: [],
+    tagline: "Offline Rust + FFmpeg Desktop Video Studio",
+    stack: ["Rust", "eframe / egui", "FFmpeg", "Windows 11 Fluent UI"],
+    features: [
+      "100% local offline processing — zero cloud uploads",
+      "Unified studio UI with Media Bin, Viewer, Inspector and Tool Rail",
+      "Interactive Timeline with V1 filmstrip, A1 audio waveform and In/Out markers",
+      "One-click portable FFmpeg setup with no administrator privileges required",
+      "Fast video compression, format conversion and real-time frame preview",
+    ],
+    tag: ["All", "Desktop", "Rust", "Open Source"],
+    gitUrl: "https://github.com/BeezCore2/beez_video_studio",
+  },
+  {
+    id: 16,
+    slug: "beez-pdf-studio",
+    metaDescription:
+      "Beez PDF Studio is a fast, offline Windows 11 desktop PDF suite built in Rust for organizing, merging, splitting, compressing and converting PDFs locally.",
+    title: "Beez PDF Studio",
+    description:
+      "A fast, privacy-first desktop PDF studio written in Rust with a clean Windows 11 Fluent UI. Runs 100% locally on your machine with no file uploads — offering a visual Page Organizer, Merge, Split & Extract, multi-preset Compression, Images to PDF, and Text Extraction.",
+    images: [],
+    tagline: "Offline Rust Desktop PDF Suite",
+    stack: ["Rust", "eframe / egui", "Windows 11 Fluent UI"],
+    features: [
+      "Visual Page Organizer: select, rotate, reorder, duplicate, delete and reverse pages",
+      "Merge PDFs with custom page ranges and Split & Extract workflows",
+      "Light, Balanced and Strong PDF compression presets with image re-encoding",
+      "Lossless Images to PDF conversion (JPG, PNG, WEBP, GIF, BMP) and Text Extraction",
+      "Native Windows 11 Fluent design with Light and Dark theme support",
+    ],
+    tag: ["All", "Desktop", "Rust", "Open Source"],
+    gitUrl: "https://github.com/smbhathiya/beez_pdf_studio",
+  },
+  {
+    id: 15,
+    slug: "pdf-decoder",
+    metaDescription:
+      "PDF Decoder is a lightweight Windows 11 desktop app built in Rust (eframe/egui) for managing and recovering password-protected PDFs you own.",
+    title: "PDF Decoder",
+    description:
+      "A lightweight Windows 11 Fluent desktop utility built in Rust with eframe/egui for managing and recovering access to password-protected PDFs you own. Includes a reusable password wallet, instant owner-password restriction removal, encryption revision analysis, and multi-core numeric pattern recovery.",
+    images: [],
+    tagline: "Rust Desktop PDF Password & Recovery Utility",
+    stack: ["Rust", "eframe / egui", "Windows 11 Fluent UI"],
+    features: [
+      "Save protected PDFs once and reopen or export unlocked copies in one click",
+      "Reusable named password wallet automatically tested against opened PDFs",
+      "Instant owner-password detection and restriction stripping without cracking",
+      "PDF /Encrypt revision inspection (RC4 / AES-128 / AES-256) without the password",
+      "Multi-core numeric pattern recovery with live ETA and Hashcat GPU command export",
+    ],
+    tag: ["All", "Desktop", "Rust", "Open Source"],
+    gitUrl: "https://github.com/smbhathiya/pdf_decoder",
+  },
+  {
     id: 14,
     slug: "utilbee",
     metaDescription:
@@ -181,9 +244,9 @@ const projectsData: Project[] = [
 
 export default projectsData;
 
-/** Projects with a public case study page (not under NDA, has a screenshot). */
+/** Projects with a public case study page (not under NDA). */
 export function getPublicProjects() {
-  return projectsData.filter((p) => !p.isInternal && p.images.length > 0);
+  return projectsData.filter((p) => !p.isInternal);
 }
 
 export function getProject(slug: string) {

@@ -16,7 +16,7 @@ import { motion } from "framer-motion";
 import {
   IconHome2,
   IconUser,
-  IconCode,
+  IconBriefcase,
   IconLayoutGrid,
   IconMail,
   IconArrowUpRight,
@@ -24,8 +24,8 @@ import {
 
 const navItems = [
   { href: "#home", label: "Home", icon: IconHome2 },
-  { href: "#about", label: "About", icon: IconUser },
-  { href: "#skills", label: "Skills", icon: IconCode },
+  { href: "/about", label: "About", icon: IconUser },
+  { href: "/services", label: "Services", icon: IconBriefcase },
   { href: "/projects", label: "Projects", icon: IconLayoutGrid },
   { href: "#contact", label: "Contact", icon: IconMail },
 ];
@@ -47,7 +47,10 @@ export function NavBar() {
 
   useEffect(() => {
     if (!isHome) {
-      setActiveSection(pathname.startsWith("/projects") ? "/projects" : "");
+      if (pathname.startsWith("/projects")) setActiveSection("/projects");
+      else if (pathname.startsWith("/services")) setActiveSection("/services");
+      else if (pathname.startsWith("/about")) setActiveSection("/about");
+      else setActiveSection("");
       return;
     }
 

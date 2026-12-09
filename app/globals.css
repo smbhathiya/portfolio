@@ -36,10 +36,10 @@
   --sidebar-accent-foreground: oklch(0.145 0.008 260);
   --sidebar-border: oklch(0.905 0.005 260);
   --sidebar-ring: oklch(0.2 0.01 260);
-  --font-sans: var(--font-inter), ui-sans-serif, system-ui, sans-serif;
-  --font-display: var(--font-space-grotesk), ui-sans-serif, system-ui, sans-serif;
+  --font-sans: var(--font-geist), ui-sans-serif, system-ui, sans-serif;
+  --font-display: var(--font-plus-jakarta), ui-sans-serif, system-ui, sans-serif;
   --font-serif: Georgia, serif;
-  --font-mono: var(--font-jetbrains-mono), ui-monospace, SFMono-Regular, monospace;
+  --font-mono: var(--font-geist-mono), ui-monospace, SFMono-Regular, monospace;
   --radius: 0.625rem;
   --shadow-2xs: 0 1px 2px 0 rgb(0 0 0 / 0.03);
   --shadow-xs: 0 1px 3px 0 rgb(0 0 0 / 0.04);
@@ -247,4 +247,42 @@
 .glass-edge-t {
   border-width: 1px 0 0 0;
   border-radius: 0;
+}
+
+/* ── Subtle Vibe Animations ── */
+@keyframes ambient-float {
+  0%,
+  100% {
+    transform: translate3d(0, 0, 0) scale(1);
+    opacity: 0.85;
+  }
+  50% {
+    transform: translate3d(0, -14px, 0) scale(1.04);
+    opacity: 1;
+  }
+}
+
+@keyframes ambient-drift {
+  0%,
+  100% {
+    transform: translate3d(0, 0, 0) scale(1);
+  }
+  50% {
+    transform: translate3d(-18px, 12px, 0) scale(1.05);
+  }
+}
+
+@utility animate-ambient-float {
+  animation: ambient-float 10s ease-in-out infinite;
+}
+
+@utility animate-ambient-drift {
+  animation: ambient-drift 14s ease-in-out infinite;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .animate-ambient-float,
+  .animate-ambient-drift {
+    animation: none;
+  }
 }

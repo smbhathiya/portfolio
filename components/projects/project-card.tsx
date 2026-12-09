@@ -6,26 +6,77 @@ import {
   IconBrandGithub,
   IconExternalLink,
   IconArrowUpRight,
+  IconAppWindow,
 } from "@tabler/icons-react";
 import type { Project } from "@/data/projects";
 
 export function ProjectCard({ project }: { project: Project }) {
   const caseStudyHref = `/projects/${project.slug}`;
   const visibleTags = (project.tag ?? []).filter((t) => t !== "All").slice(0, 4);
+  const coverImage = project.images[0];
 
   return (
     <article className="project-card group relative flex flex-col h-full rounded-2xl overflow-hidden border border-border/80 bg-card/85 hover:border-foreground/25 hover:-translate-y-1 hover:shadow-md transition-all duration-300">
-      {/* Preview image */}
+      {/* Subtle top edge highlight on hover */}
+      <div
+        aria-hidden="true"
+        className="pointer-events-none absolute top-0 inset-x-0 h-px bg-linear-to-r from-transparent via-foreground/40 to-transparent opacity-0 group-hover:opacity-100 transition-opacity duration-300 z-20"
+      />
+      {/* Preview image or architectural desktop-app preview */}
       <div className="relative aspect-[16/10] overflow-hidden bg-muted border-b border-border/60">
         <Link href={caseStudyHref} className="absolute inset-0 z-0 block">
-          <Image
-            src={project.images[0]}
-            alt={`${project.title}${project.tagline ? ` - ${project.tagline}` : ""} screenshot`}
-            fill
-            sizes="(max-width: 767px) 100vw, (max-width: 1024px) 50vw, 33vw"
-            className="object-cover object-top transition-transform duration-500 ease-out group-hover:scale-[1.04]"
-          />
-          <div className="absolute inset-0 bg-linear-to-t from-background/40 via-transparent to-transparent opacity-60 group-hover:opacity-30 transition-opacity duration-300 pointer-events-none" />
+          {coverImage ? (
+            <>
+              <Image
+                src={coverImage}
+                alt={`${project.title}${project.tagline ? ` - ${project.tagline}` : ""} screenshot`}
+                fill
+                sizes="(max-width: 767px) 100vw, (max-width: 1024px) 50vw, 33vw"
+                className="object-cover object-top transition-transform duration-500 ease-out group-hover:scale-[1.04]"
+              />
+              <div className="absolute inset-0 bg-linear-to-t from-background/40 via-transparent to-transparent opacity-60 group-hover:opacity-30 transition-opacity duration-300 pointer-events-none" />
+            </>
+          ) : (
+            <div className="relative w-full h-full flex flex-col justify-between p-5 bg-linear-to-br from-card via-muted/70 to-background overflow-hidden">
+              {/* Subtle architectural grid */}
+              <div
+                className="absolute inset-0 opacity-[0.3] dark:opacity-[0.18] pointer-events-none"
+                style={{
+                  backgroundImage:
+                    "linear-gradient(to right, color-mix(in srgb, var(--foreground) 8%, transparent) 1px, transparent 1px), linear-gradient(to bottom, color-mix(in srgb, var(--foreground) 8%, transparent) 1px, transparent 1px)",
+                  backgroundSize: "24px 24px",
+                }}
+              />
+              {/* Window chrome */}
+              <div className="relative z-10 flex items-center justify-between">
+                <div className="flex items-center gap-1.5">
+                  <span className="w-2.5 h-2.5 rounded-full bg-foreground/15" />
+                  <span className="w-2.5 h-2.5 rounded-full bg-foreground/15" />
+                  <span className="w-2.5 h-2.5 rounded-full bg-foreground/15" />
+                </div>
+                <span className="font-mono text-[10px] uppercase tracking-widest text-muted-foreground bg-background/80 border border-border/70 px-2 py-0.5 rounded-full">
+                  {project.stack?.[0] ?? "Desktop"}
+                </span>
+              </div>
+
+              {/* Center emblem & title */}
+              <div className="relative z-10 my-auto flex items-center gap-3.5 pt-2">
+                <div className="h-11 w-11 rounded-xl border border-border/80 bg-background/85 flex items-center justify-center text-foreground shrink-0 shadow-2xs group-hover:scale-105 transition-transform duration-300">
+                  <IconAppWindow className="w-5 h-5" />
+                </div>
+                <div className="min-w-0">
+                  <p className="font-display text-base font-bold tracking-tight text-foreground truncate">
+                    {project.title}
+                  </p>
+                  {project.tagline && (
+                    <p className="font-mono text-[11px] text-muted-foreground truncate mt-0.5">
+                      {project.tagline}
+                    </p>
+                  )}
+                </div>
+              </div>
+            </div>
+          )}
         </Link>
 
         {/* Quick external links */}

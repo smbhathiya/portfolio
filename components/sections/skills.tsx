@@ -60,6 +60,7 @@ const categories = [
       "Resilient APIs, relational data modeling, authentication, and core business logic.",
     skills: [
       { name: ".NET / C#", Icon: IconCode },
+      { name: "Rust", Icon: IconCode },
       { name: "Node.js", Icon: IconBrandNodejs },
       { name: "Python", Icon: IconBrandPython },
       { name: "PostgreSQL", Icon: IconDatabase },
@@ -95,12 +96,17 @@ function SkillItem({
   Icon: React.ComponentType<{ className?: string }>;
 }) {
   return (
-    <div className="group flex items-center gap-2.5 px-3 py-2.5 rounded-lg border border-border/70 bg-background/60 hover:bg-accent/70 hover:border-foreground/20 transition-all duration-200 cursor-default">
-      <Icon className="h-4 w-4 text-muted-foreground group-hover:text-foreground transition-colors duration-200 shrink-0" />
+    <motion.div
+      whileHover={{ y: -2, scale: 1.02 }}
+      whileTap={{ scale: 0.98 }}
+      transition={{ type: "spring", stiffness: 420, damping: 24 }}
+      className="group flex items-center gap-2.5 px-3 py-2.5 rounded-lg border border-border/70 bg-background/60 hover:bg-accent/70 hover:border-foreground/20 transition-colors duration-200 cursor-default"
+    >
+      <Icon className="h-4 w-4 text-muted-foreground group-hover:text-foreground group-hover:scale-110 transition-all duration-200 shrink-0" />
       <span className="text-xs md:text-[13px] font-medium text-foreground/85 group-hover:text-foreground transition-colors duration-200 truncate">
         {name}
       </span>
-    </div>
+    </motion.div>
   );
 }
 
@@ -154,7 +160,7 @@ export function SkillsSection() {
         <div className="skills-header mb-12 md:mb-16 flex flex-col md:flex-row md:items-end md:justify-between gap-4">
           <div className="space-y-3">
             <p className="font-mono text-xs font-medium tracking-widest text-muted-foreground uppercase">
-              02 / Capabilities
+              03 / Capabilities
             </p>
             <h2 className="font-display text-3xl sm:text-4xl md:text-5xl font-bold tracking-tight">
               Technical Stack

@@ -154,7 +154,7 @@ export function ContactSection() {
         {/* Header */}
         <div className="contact-header mb-12 md:mb-16 max-w-xl space-y-3">
           <p className="font-mono text-xs font-medium tracking-widest text-muted-foreground uppercase">
-            04 / Contact
+            05 / Contact
           </p>
           <h2 className="font-display text-3xl sm:text-4xl md:text-5xl font-bold tracking-tight">
             Let&apos;s Connect
