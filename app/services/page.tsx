@@ -96,7 +96,7 @@ export default function ServicesPage() {
   };
 
   return (
-    <main className="py-28 md:py-36 relative overflow-hidden">
+    <main className="pt-24 pb-16 md:py-36 relative overflow-hidden">
       <JsonLd data={jsonLd} />
 
       <div className="container px-5 md:px-8 max-w-7xl mx-auto relative z-10">
@@ -263,7 +263,7 @@ export default function ServicesPage() {
         </section>
 
         {/* CTA Banner */}
-        <section className="rounded-2xl border border-border/80 bg-card/90 p-8 md:p-12 flex flex-col md:flex-row md:items-center md:justify-between gap-6">
+        <section className="rounded-2xl border border-border/80 bg-card/90 p-6 sm:p-8 md:p-12 flex flex-col md:flex-row md:items-center md:justify-between gap-6">
           <div className="space-y-2 max-w-xl">
             <p className="font-mono text-xs font-medium tracking-widest text-status uppercase">
               Ready to Build
@@ -276,10 +276,10 @@ export default function ServicesPage() {
               hours with a clear technical plan.
             </p>
           </div>
-          <div className="flex flex-wrap items-center gap-3 shrink-0">
+          <div className="flex flex-col sm:flex-row sm:flex-wrap items-stretch sm:items-center gap-3 shrink-0">
             <Link
-              href="/#contact"
-              className="inline-flex items-center gap-2 rounded-full bg-primary text-primary-foreground px-6 py-3 text-sm font-medium hover:bg-primary/90 transition-colors"
+              href="/contact"
+              className="inline-flex items-center justify-center gap-2 rounded-full bg-primary text-primary-foreground px-6 py-3 text-sm font-medium hover:bg-primary/90 transition-colors"
             >
               Start a Project
               <IconArrowUpRight className="w-4 h-4" />
@@ -288,7 +288,7 @@ export default function ServicesPage() {
               href={`https://wa.me/${PERSON.telephone.replace(/\D/g, "")}`}
               target="_blank"
               rel="noopener noreferrer"
-              className="inline-flex items-center gap-2 rounded-full border border-border/80 bg-background/80 px-5 py-3 text-sm font-medium hover:border-foreground/30 hover:bg-accent transition-colors"
+              className="inline-flex items-center justify-center gap-2 rounded-full border border-border/80 bg-background/80 px-5 py-3 text-sm font-medium hover:border-foreground/30 hover:bg-accent transition-colors"
             >
               <IconMessageCircle className="w-4 h-4" />
               WhatsApp

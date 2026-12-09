@@ -24,6 +24,7 @@ Available for freelance projects, full-time roles and collaborations.
 - [About](${absoluteUrl("/about")}): engineering background, work experience, education and principles
 - [Services](${absoluteUrl("/services")}): custom web applications, enterprise LMS/payroll/CRM systems, cloud ops and FAQs
 - [Projects](${absoluteUrl("/projects")}): all public projects, case studies and NDA-protected enterprise systems
+- [Contact](${absoluteUrl("/contact")}): direct contact form, email, WhatsApp and availability
 - [Uses](${absoluteUrl("/uses")}): engineering stack, editor, cloud platforms and daily tools
 - [Sitemap](${absoluteUrl("/sitemap.xml")}): XML sitemap for search engine indexing
 

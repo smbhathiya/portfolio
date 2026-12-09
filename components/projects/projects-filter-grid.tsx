@@ -75,7 +75,7 @@ export function ProjectsFilterGrid({ projects }: { projects: Project[] }) {
               onChange={(e) => setQuery(e.target.value)}
               placeholder="Search projects..."
               aria-label="Search projects"
-              className="w-full h-9 pl-9 pr-8 rounded-full bg-card/80 border border-border/80 focus:border-foreground/35 focus:outline-none text-xs placeholder:text-muted-foreground/60 transition-colors"
+              className="w-full h-10 sm:h-9 pl-9 pr-8 rounded-full bg-card/80 border border-border/80 focus:border-foreground/35 focus:outline-none text-base sm:text-xs placeholder:text-muted-foreground/60 transition-colors"
             />
             {query && (
               <button

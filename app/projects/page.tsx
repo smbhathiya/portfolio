@@ -64,7 +64,7 @@ export default function ProjectsPage() {
   };
 
   return (
-    <main className="py-28 md:py-36 relative overflow-hidden">
+    <main className="pt-24 pb-16 md:py-36 relative overflow-hidden">
       <JsonLd data={jsonLd} />
       <div className="absolute top-0 right-0 w-96 h-96 from-primary/[0.03] rounded-full bg-radial to-transparent to-70% pointer-events-none" />
 

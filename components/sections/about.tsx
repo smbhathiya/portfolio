@@ -69,7 +69,7 @@ export function AboutSection() {
     <section
       id="about"
       ref={sectionRef}
-      className="py-24 md:py-32 border-t border-border/60"
+      className="py-16 md:py-28 border-t border-border/60"
     >
       <div className="container px-5 md:px-8 max-w-7xl mx-auto">
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-12 lg:gap-16 items-start">
@@ -90,7 +90,7 @@ export function AboutSection() {
               applications built with clean architecture.
             </p>
 
-            <div className="flex flex-wrap gap-2 pt-2">
+            <div className="hidden sm:flex flex-wrap gap-2 pt-2">
               {focusAreas.map((area) => (
                 <span
                   key={area}
@@ -115,7 +115,7 @@ export function AboutSection() {
                 </h3>
               </div>
 
-              <div className="relative pl-6 border-l border-border/80 space-y-5">
+              <div className="relative pl-5 sm:pl-6 border-l border-border/80 space-y-4 sm:space-y-5">
                 {workExperience.map((entry, idx) => {
                   const isCurrent = entry.duration
                     .toLowerCase()
@@ -182,7 +182,7 @@ function TimelineCard({
     <div className="about-row relative group rounded-xl border border-border/80 bg-card/80 p-5 md:p-6 transition-all duration-300 hover:border-foreground/25 hover:shadow-sm">
       {/* Timeline node on the vertical rail */}
       <span
-        className="absolute -left-[29px] top-7 flex h-2.5 w-2.5 items-center justify-center"
+        className="absolute -left-[25px] sm:-left-[29px] top-7 flex h-2.5 w-2.5 items-center justify-center"
         aria-hidden="true"
       >
         {isCurrent && (

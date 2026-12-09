@@ -1,36 +1,76 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import Image from "next/image";
 import { motion, AnimatePresence } from "framer-motion";
-import logoImg from "@/public/logo.png";
+import { useSeasonal } from "@/components/ui/seasonal-snow";
+import type { Season } from "@/lib/season";
 
-const SESSION_KEY = "bhathiya_loader_seen";
+type ActiveSeason = Exclude<Season, null>;
+
+const seasonAccents: Record<
+  ActiveSeason | "default",
+  { accentText: string; accentGlow: string }
+> = {
+  default: {
+    accentText: "text-status",
+    accentGlow: "from-sky-300/15 dark:from-sky-300/10",
+  },
+  christmas: {
+    accentText: "text-sky-500 dark:text-sky-300",
+    accentGlow: "from-sky-300/24 dark:from-sky-400/15",
+  },
+  "new-year": {
+    accentText: "text-violet-500 dark:text-violet-300",
+    accentGlow: "from-violet-400/24 dark:from-violet-400/15",
+  },
+  avurudu: {
+    accentText: "text-orange-500 dark:text-amber-300",
+    accentGlow: "from-orange-400/24 dark:from-amber-400/15",
+  },
+  vesak: {
+    accentText: "text-yellow-600 dark:text-yellow-200",
+    accentGlow: "from-yellow-300/24 dark:from-yellow-200/15",
+  },
+  deepavali: {
+    accentText: "text-fuchsia-500 dark:text-fuchsia-300",
+    accentGlow: "from-fuchsia-400/24 dark:from-fuchsia-500/15",
+  },
+  eid: {
+    accentText: "text-emerald-600 dark:text-emerald-300",
+    accentGlow: "from-emerald-400/24 dark:from-emerald-400/15",
+  },
+  independence: {
+    accentText: "text-red-500 dark:text-amber-300",
+    accentGlow: "from-red-400/20 dark:from-amber-400/14",
+  },
+};
+
+const bootLines = [
+  { prefix: "$", text: "bhathiya --init", isCommand: true, delay: 0.03 },
+  { prefix: "›", text: "resolving host bhathiya.dev", isCommand: false, delay: 0.14 },
+  { prefix: "✓", text: "secure connection established", isCommand: false, delay: 0.27 },
+  { prefix: "✓", text: "syncing profile & timeline", isCommand: false, delay: 0.41 },
+  { prefix: "✓", text: "indexing featured projects", isCommand: false, delay: 0.56 },
+  { prefix: "✓", text: "hydrating ui & motion engine", isCommand: false, delay: 0.72 },
+  { prefix: "✓", text: "applying theme preferences", isCommand: false, delay: 0.88 },
+  { prefix: "✓", text: "ready — welcome", isCommand: false, delay: 1.04 },
+];
 
 export function PageLoader() {
-  const [visible, setVisible] = useState(false);
+  const [visible, setVisible] = useState(true);
+  const { season, snowEnabled } = useSeasonal();
+  const activeKey = snowEnabled && season ? season : "default";
+  const accent = seasonAccents[activeKey];
 
   useEffect(() => {
     const prefersReduced = window.matchMedia(
       "(prefers-reduced-motion: reduce)",
     ).matches;
-    if (prefersReduced) return;
 
-    try {
-      if (sessionStorage.getItem(SESSION_KEY)) return;
-      sessionStorage.setItem(SESSION_KEY, "1");
-    } catch {
-      // Ignore storage errors in restricted contexts
-    }
+    const delay = prefersReduced ? 0 : 1550;
+    const timer = window.setTimeout(() => setVisible(false), delay);
 
-    // Defer showing to next frame to keep initial paint non-blocking
-    const showTimer = window.setTimeout(() => setVisible(true), 0);
-    const hideTimer = window.setTimeout(() => setVisible(false), 780);
-
-    return () => {
-      window.clearTimeout(showTimer);
-      window.clearTimeout(hideTimer);
-    };
+    return () => window.clearTimeout(timer);
   }, []);
 
   return (
@@ -39,39 +79,66 @@ export function PageLoader() {
         <motion.div
           key="page-loader"
           initial={{ opacity: 1 }}
-          exit={{ opacity: 0, y: -12 }}
-          transition={{ duration: 0.42, ease: [0.22, 1, 0.36, 1] }}
-          className="fixed inset-0 z-[100] flex flex-col items-center justify-center bg-background pointer-events-auto"
+          exit={{ opacity: 0 }}
+          transition={{ duration: 0.45, ease: "easeInOut" }}
+          className="fixed inset-0 z-[100] flex items-center justify-center bg-background px-6 pointer-events-auto overflow-hidden"
           aria-hidden="true"
         >
+          {/* Subtle seasonal ambient glow behind the frameless terminal lines */}
+          <div
+            className={`absolute w-[440px] h-[240px] rounded-full bg-radial ${accent.accentGlow} via-transparent to-transparent blur-3xl pointer-events-none`}
+          />
+
           <motion.div
-            initial={{ opacity: 0, scale: 0.92 }}
-            animate={{ opacity: 1, scale: 1 }}
-            transition={{ duration: 0.35, ease: "easeOut" }}
-            className="flex flex-col items-center gap-5"
+            initial={{ opacity: 0, y: 6 }}
+            animate={{ opacity: 1, y: 0 }}
+            exit={{ opacity: 0, y: -4 }}
+            transition={{ duration: 0.3, ease: "easeOut" }}
+            className="relative z-10 w-full max-w-[320px] font-mono text-xs sm:text-[13px] space-y-2"
           >
-            <Image
-              src={logoImg}
-              alt=""
-              width={56}
-              height={38}
-              className="h-9 w-auto invert dark:invert-0"
-              priority
-            />
-
-            {/* Minimal hairline progress track */}
-            <div className="w-32 h-[2px] rounded-full bg-border overflow-hidden">
+            {bootLines.map((line, i) => (
               <motion.div
-                initial={{ x: "-100%" }}
-                animate={{ x: "0%" }}
-                transition={{ duration: 0.65, ease: [0.22, 1, 0.36, 1] }}
-                className="h-full w-full bg-foreground rounded-full"
-              />
-            </div>
-
-            <span className="font-mono text-[10px] tracking-[0.22em] uppercase text-muted-foreground">
-              Bhathiya.dev
-            </span>
+                key={line.text}
+                initial={{ opacity: 0, x: -6 }}
+                animate={{ opacity: 1, x: 0 }}
+                transition={{
+                  duration: 0.25,
+                  delay: line.delay,
+                  ease: "easeOut",
+                }}
+                className="flex items-center gap-2.5"
+              >
+                <span
+                  className={
+                    line.isCommand
+                      ? "text-muted-foreground select-none"
+                      : `${accent.accentText} select-none`
+                  }
+                >
+                  {line.prefix}
+                </span>
+                <span
+                  className={
+                    line.isCommand
+                      ? "text-foreground font-medium"
+                      : "text-muted-foreground"
+                  }
+                >
+                  {line.text}
+                </span>
+                {i === bootLines.length - 1 && (
+                  <motion.span
+                    animate={{ opacity: [1, 0, 1] }}
+                    transition={{
+                      duration: 0.75,
+                      repeat: Infinity,
+                      ease: "linear",
+                    }}
+                    className="inline-block w-1.5 h-3.5 bg-foreground/85 ml-0.5"
+                  />
+                )}
+              </motion.div>
+            ))}
           </motion.div>
         </motion.div>
       )}

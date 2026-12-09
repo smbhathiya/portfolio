@@ -153,7 +153,7 @@ export function SkillsSection() {
     <section
       id="skills"
       ref={sectionRef}
-      className="py-24 md:py-32 relative overflow-hidden border-t border-border/60"
+      className="py-16 md:py-28 relative overflow-hidden border-t border-border/60"
     >
       <div className="container px-5 md:px-8 max-w-7xl mx-auto relative z-10">
         {/* Section header */}
@@ -172,24 +172,25 @@ export function SkillsSection() {
           </p>
         </div>
 
-        {/* ─── MOBILE: Segmented tab switcher ─── */}
+        {/* ─── MOBILE: Native-style 3-column segmented control ─── */}
         <div className="md:hidden">
-          <div className="flex gap-2 mb-6 overflow-x-auto pb-1 scrollbar-hide">
+          <div className="grid grid-cols-3 gap-1 p-1 mb-5 rounded-xl border border-border/80 bg-card/70">
             {categories.map((cat, i) => (
               <button
                 key={cat.title}
+                type="button"
                 onClick={() => setActiveCat(i)}
                 className={cn(
-                  "shrink-0 flex items-center gap-2 px-4 py-2 rounded-full text-xs font-medium transition-all duration-200 border",
+                  "flex items-center justify-center gap-1.5 py-2.5 px-2 rounded-lg text-xs font-medium transition-all duration-200",
                   activeCat === i
-                    ? "bg-primary text-primary-foreground border-primary shadow-xs"
-                    : "bg-card/70 text-muted-foreground border-border/80 hover:text-foreground",
+                    ? "bg-primary text-primary-foreground shadow-xs"
+                    : "text-muted-foreground hover:text-foreground",
                 )}
               >
                 <span className="font-mono text-[10px] opacity-65">
                   {cat.label}
                 </span>
-                {cat.title}
+                <span>{cat.title}</span>
               </button>
             ))}
           </div>
