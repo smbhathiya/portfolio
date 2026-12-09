@@ -6,13 +6,14 @@ import Link from "next/link";
 import heroPhoto from "@/public/me-nobg.png";
 import { Button } from "@/components/ui/button";
 import {
+  AnimatePresence,
   motion,
   useMotionValue,
   useScroll,
   useSpring,
   useTransform,
 } from "framer-motion";
-import { useRef, type MouseEvent } from "react";
+import { useEffect, useRef, useState, type MouseEvent } from "react";
 import { useGSAP } from "@gsap/react";
 import gsap from "gsap";
 import {
@@ -57,10 +58,89 @@ const metrics = [
   { value: "10+", label: "Production Systems" },
 ];
 
+const rotatingRoles = [
+  "Full-Stack Software Engineer",
+  "Enterprise Systems Architect",
+  "Next.js & TypeScript Specialist",
+  "Rust Desktop App Developer",
+];
+
+const SCRAMBLE_CHARS = "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789";
+
+function ScrambleText({
+  text,
+  delayMs = 0,
+  className,
+}: {
+  text: string;
+  delayMs?: number;
+  className?: string;
+}) {
+  const [display, setDisplay] = useState(text);
+  const timerRef = useRef<number | null>(null);
+
+  const runScramble = () => {
+    if (
+      typeof window !== "undefined" &&
+      window.matchMedia("(prefers-reduced-motion: reduce)").matches
+    ) {
+      setDisplay(text);
+      return;
+    }
+
+    if (timerRef.current) window.clearInterval(timerRef.current);
+
+    let iteration = 0;
+    timerRef.current = window.setInterval(() => {
+      setDisplay(
+        text
+          .split("")
+          .map((char, idx) => {
+            if (char === " " || char === ".") return char;
+            if (idx < iteration) return text[idx];
+            return SCRAMBLE_CHARS[
+              Math.floor(Math.random() * SCRAMBLE_CHARS.length)
+            ];
+          })
+          .join(""),
+      );
+
+      iteration += 0.45;
+      if (iteration >= text.length) {
+        if (timerRef.current) window.clearInterval(timerRef.current);
+        setDisplay(text);
+      }
+    }, 32);
+  };
+
+  useEffect(() => {
+    const startTimeout = window.setTimeout(runScramble, delayMs);
+    return () => {
+      window.clearTimeout(startTimeout);
+      if (timerRef.current) window.clearInterval(timerRef.current);
+    };
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [text, delayMs]);
+
+  return (
+    <span onMouseEnter={runScramble} className={className}>
+      {display}
+    </span>
+  );
+}
+
 export function HeroSection() {
   const sectionRef = useRef<HTMLElement>(null);
+  const [roleIndex, setRoleIndex] = useState(0);
   const { scrollY } = useScroll();
   const scrollIndicatorOpacity = useTransform(scrollY, [0, 260], [1, 0]);
+
+  useEffect(() => {
+    const id = window.setInterval(() => {
+      setRoleIndex((prev) => (prev + 1) % rotatingRoles.length);
+    }, 3000);
+    return () => window.clearInterval(id);
+  }, []);
 
   // Subtle spring mouse parallax for the portrait halo & pills
   const mouseX = useMotionValue(0);
@@ -87,7 +167,7 @@ export function HeroSection() {
     () => {
       // Keep the LCP portrait visible immediately; subtle settle-in motion only.
       gsap.set(".hero-portrait", { y: 14, scale: 0.985 });
-      gsap.set(".hero-reveal", { opacity: 0, y: 22 });
+      gsap.set(".hero-reveal", { opacity: 0, y: 20 });
 
       gsap
         .timeline({ delay: 0.04 })
@@ -101,11 +181,11 @@ export function HeroSection() {
           {
             opacity: 1,
             y: 0,
-            duration: 0.6,
-            stagger: 0.08,
+            duration: 0.55,
+            stagger: 0.07,
             ease: "power3.out",
           },
-          0.06,
+          0.08,
         );
     },
     { scope: sectionRef },
@@ -155,36 +235,46 @@ export function HeroSection() {
               </div>
 
               {/* Headline */}
-              <div className="hero-reveal space-y-3">
-                <p className="font-mono text-xs font-medium tracking-widest uppercase text-muted-foreground">
-                  Full-Stack Software Engineer &nbsp;/&nbsp; Sri Lanka
-                </p>
-                <h1 className="font-display text-[clamp(3rem,11vw,4.75rem)] lg:text-[clamp(3.75rem,6vw,5.75rem)] font-bold tracking-tighter leading-[0.95] text-foreground">
+              <div className="space-y-3">
+                <div className="hero-reveal flex items-center gap-2 font-mono text-xs font-medium tracking-widest uppercase text-muted-foreground h-5 overflow-hidden">
+                  <AnimatePresence mode="wait">
+                    <motion.span
+                      key={rotatingRoles[roleIndex]}
+                      initial={{ opacity: 0, y: 12 }}
+                      animate={{ opacity: 1, y: 0 }}
+                      exit={{ opacity: 0, y: -12 }}
+                      transition={{ duration: 0.35, ease: [0.22, 1, 0.36, 1] }}
+                      className="inline-block text-foreground/85"
+                    >
+                      {rotatingRoles[roleIndex]}
+                    </motion.span>
+                  </AnimatePresence>
+                  <span className="opacity-40">/</span>
+                  <span>Sri Lanka</span>
+                </div>
+
+                <h1 className="hero-reveal font-display text-[clamp(3rem,11vw,4.75rem)] lg:text-[clamp(3.75rem,6vw,5.75rem)] font-bold tracking-tighter leading-[0.98] text-foreground">
                   <span className="sr-only">
                     Bhathiya Lakshan - Full Stack Software Engineer in Sri Lanka
                   </span>
-                  <span aria-hidden="true" className="block">
-                    Bhathiya
+                  <span aria-hidden="true" className="block cursor-default">
+                    <ScrambleText text="Bhathiya" delayMs={120} />
                   </span>
                   <span
                     aria-hidden="true"
-                    className="block text-muted-foreground/75"
+                    className="block text-muted-foreground/75 cursor-default"
                   >
-                    Lakshan.
+                    <ScrambleText text="Lakshan." delayMs={320} />
                   </span>
                 </h1>
               </div>
 
-              {/* Value proposition */}
+              {/* About me */}
               <p className="hero-reveal text-muted-foreground text-base md:text-lg leading-relaxed max-w-xl">
-                Architecting high-reliability web applications, custom business
-                systems, and cloud infrastructure. Currently leading engineering
-                initiatives at{" "}
-                <span className="text-foreground font-medium">IMOS</span> and{" "}
-                <span className="text-foreground font-medium">
-                  Digi Pro Solutions
-                </span>
-                .
+                I&apos;m a Full Stack Software Engineer passionate about
+                building fast, reliable web apps, desktop tools, and custom
+                software that solve real-world problems with clean code and
+                thoughtful design.
               </p>
 
               {/* CTAs & Socials */}

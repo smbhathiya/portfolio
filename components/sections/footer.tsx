@@ -15,19 +15,13 @@ import {
   IconArrowUpRight,
 } from "@tabler/icons-react";
 
-const pageLinks = [
+const navLinks = [
   { name: "Home", href: "/" },
   { name: "About", href: "/about" },
   { name: "Services", href: "/services" },
   { name: "Projects", href: "/projects" },
   { name: "Uses", href: "/uses" },
-];
-
-const indexLinks = [
-  { name: "Skills", href: "#skills" },
   { name: "Contact", href: "#contact" },
-  { name: "XML Sitemap", href: "/sitemap.xml" },
-  { name: "LLMs.txt", href: "/llms.txt" },
 ];
 
 const socials = [
@@ -66,9 +60,9 @@ export function Footer() {
   return (
     <footer className="relative border-t border-border/70 bg-card/50">
       <div className="container px-5 md:px-8 max-w-7xl mx-auto">
-        <div className="pt-14 pb-10 grid grid-cols-1 sm:grid-cols-2 md:grid-cols-12 gap-10">
+        <div className="pt-14 pb-10 grid grid-cols-1 md:grid-cols-12 gap-10">
           {/* Brand column */}
-          <div className="space-y-4 sm:col-span-2 md:col-span-4">
+          <div className="space-y-4 md:col-span-5">
             <Link href="/" className="inline-flex items-center gap-3 group">
               <Image
                 src={logoImg}
@@ -108,31 +102,13 @@ export function Footer() {
             </div>
           </div>
 
-          {/* Pages */}
-          <div className="space-y-4 md:col-span-2">
+          {/* Navigation */}
+          <div className="space-y-4 md:col-span-3">
             <p className="font-mono text-[10px] font-medium uppercase tracking-widest text-muted-foreground">
-              Pages
+              Navigation
             </p>
-            <nav aria-label="Footer pages" className="flex flex-col space-y-2.5">
-              {pageLinks.map((link) => (
-                <Link
-                  key={link.name}
-                  href={link.href}
-                  className="text-sm text-muted-foreground hover:text-foreground transition-colors w-fit"
-                >
-                  {link.name}
-                </Link>
-              ))}
-            </nav>
-          </div>
-
-          {/* Index & Resources */}
-          <div className="space-y-4 md:col-span-2">
-            <p className="font-mono text-[10px] font-medium uppercase tracking-widest text-muted-foreground">
-              Index
-            </p>
-            <nav aria-label="Site index" className="flex flex-col space-y-2.5">
-              {indexLinks.map((link) => (
+            <nav aria-label="Footer navigation" className="grid grid-cols-2 gap-y-2.5 gap-x-4 max-w-[220px]">
+              {navLinks.map((link) => (
                 <Link
                   key={link.name}
                   href={resolveHref(link.href)}
