@@ -1,36 +1,31 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import Image from "next/image";
 import { motion, AnimatePresence } from "framer-motion";
-import logoImg from "@/public/logo.png";
 
-const SESSION_KEY = "bhathiya_loader_seen";
+const bootLines = [
+  { prefix: "$", text: "bhathiya --init", isCommand: true, delay: 0.05 },
+  {
+    prefix: "✓",
+    text: "compiling stack [next · ts · rust]",
+    isCommand: false,
+    delay: 0.28,
+  },
+  { prefix: "✓", text: "ready — bhathiya.dev", isCommand: false, delay: 0.56 },
+];
 
 export function PageLoader() {
-  const [visible, setVisible] = useState(false);
+  const [visible, setVisible] = useState(true);
 
   useEffect(() => {
     const prefersReduced = window.matchMedia(
       "(prefers-reduced-motion: reduce)",
     ).matches;
-    if (prefersReduced) return;
 
-    try {
-      if (sessionStorage.getItem(SESSION_KEY)) return;
-      sessionStorage.setItem(SESSION_KEY, "1");
-    } catch {
-      // Ignore storage errors in restricted contexts
-    }
+    const delay = prefersReduced ? 0 : 1050;
+    const timer = window.setTimeout(() => setVisible(false), delay);
 
-    // Defer showing to next frame to keep initial paint non-blocking
-    const showTimer = window.setTimeout(() => setVisible(true), 0);
-    const hideTimer = window.setTimeout(() => setVisible(false), 780);
-
-    return () => {
-      window.clearTimeout(showTimer);
-      window.clearTimeout(hideTimer);
-    };
+    return () => window.clearTimeout(timer);
   }, []);
 
   return (
@@ -39,39 +34,72 @@ export function PageLoader() {
         <motion.div
           key="page-loader"
           initial={{ opacity: 1 }}
-          exit={{ opacity: 0, y: -12 }}
-          transition={{ duration: 0.42, ease: [0.22, 1, 0.36, 1] }}
-          className="fixed inset-0 z-[100] flex flex-col items-center justify-center bg-background pointer-events-auto"
+          exit={{ opacity: 0 }}
+          transition={{ duration: 0.45, ease: "easeInOut" }}
+          className="fixed inset-0 z-[100] flex items-center justify-center bg-background px-6 pointer-events-auto"
           aria-hidden="true"
         >
           <motion.div
-            initial={{ opacity: 0, scale: 0.92 }}
-            animate={{ opacity: 1, scale: 1 }}
+            initial={{ opacity: 0, y: 6 }}
+            animate={{ opacity: 1, y: 0 }}
+            exit={{ opacity: 0, scale: 0.98 }}
             transition={{ duration: 0.35, ease: "easeOut" }}
-            className="flex flex-col items-center gap-5"
+            className="w-full max-w-[320px] rounded-xl border border-border/80 bg-card/85 px-5 py-4 shadow-sm font-mono text-xs"
           >
-            <Image
-              src={logoImg}
-              alt=""
-              width={56}
-              height={38}
-              className="h-9 w-auto invert dark:invert-0"
-              priority
-            />
-
-            {/* Minimal hairline progress track */}
-            <div className="w-32 h-[2px] rounded-full bg-border overflow-hidden">
-              <motion.div
-                initial={{ x: "-100%" }}
-                animate={{ x: "0%" }}
-                transition={{ duration: 0.65, ease: [0.22, 1, 0.36, 1] }}
-                className="h-full w-full bg-foreground rounded-full"
-              />
+            {/* Minimal terminal header */}
+            <div className="flex items-center justify-between pb-3 mb-3 border-b border-border/60">
+              <span className="text-[10px] tracking-widest uppercase text-muted-foreground">
+                bhathiya.dev — zsh
+              </span>
+              <span className="h-2 w-2 rounded-full bg-status" />
             </div>
 
-            <span className="font-mono text-[10px] tracking-[0.22em] uppercase text-muted-foreground">
-              Bhathiya.dev
-            </span>
+            {/* Boot lines */}
+            <div className="space-y-2">
+              {bootLines.map((line, i) => (
+                <motion.div
+                  key={line.text}
+                  initial={{ opacity: 0, x: -6 }}
+                  animate={{ opacity: 1, x: 0 }}
+                  transition={{
+                    duration: 0.25,
+                    delay: line.delay,
+                    ease: "easeOut",
+                  }}
+                  className="flex items-center gap-2"
+                >
+                  <span
+                    className={
+                      line.isCommand
+                        ? "text-muted-foreground select-none"
+                        : "text-status select-none"
+                    }
+                  >
+                    {line.prefix}
+                  </span>
+                  <span
+                    className={
+                      line.isCommand
+                        ? "text-foreground font-medium"
+                        : "text-muted-foreground"
+                    }
+                  >
+                    {line.text}
+                  </span>
+                  {i === bootLines.length - 1 && (
+                    <motion.span
+                      animate={{ opacity: [1, 0, 1] }}
+                      transition={{
+                        duration: 0.75,
+                        repeat: Infinity,
+                        ease: "linear",
+                      }}
+                      className="inline-block w-1.5 h-3.5 bg-foreground/80 ml-0.5"
+                    />
+                  )}
+                </motion.div>
+              ))}
+            </div>
           </motion.div>
         </motion.div>
       )}

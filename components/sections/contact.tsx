@@ -148,7 +148,7 @@ export function ContactSection() {
     <section
       id="contact"
       ref={sectionRef}
-      className="py-24 md:py-32 relative overflow-x-clip border-t border-border/60"
+      className="py-16 md:py-28 relative overflow-x-clip border-t border-border/60"
     >
       <div className="container px-5 md:px-8 max-w-7xl mx-auto relative z-10">
         {/* Header */}
@@ -301,7 +301,7 @@ export function ContactSection() {
                           required
                           name="name"
                           placeholder="John Doe"
-                          className="w-full h-11 px-3.5 rounded-lg bg-background/70 border border-input focus:bg-background focus:border-foreground/40 focus:ring-2 focus:ring-ring/15 outline-none transition-all duration-200 text-sm placeholder:text-muted-foreground/45"
+                          className="w-full h-11 px-3.5 rounded-lg bg-background/70 border border-input focus:bg-background focus:border-foreground/40 focus:ring-2 focus:ring-ring/15 outline-none transition-all duration-200 text-base sm:text-sm placeholder:text-muted-foreground/45"
                         />
                       </div>
                       <div className="space-y-1.5">
@@ -317,7 +317,7 @@ export function ContactSection() {
                           name="email"
                           type="email"
                           placeholder="john@example.com"
-                          className="w-full h-11 px-3.5 rounded-lg bg-background/70 border border-input focus:bg-background focus:border-foreground/40 focus:ring-2 focus:ring-ring/15 outline-none transition-all duration-200 text-sm placeholder:text-muted-foreground/45"
+                          className="w-full h-11 px-3.5 rounded-lg bg-background/70 border border-input focus:bg-background focus:border-foreground/40 focus:ring-2 focus:ring-ring/15 outline-none transition-all duration-200 text-base sm:text-sm placeholder:text-muted-foreground/45"
                         />
                       </div>
                     </div>
@@ -334,7 +334,7 @@ export function ContactSection() {
                         required
                         name="subject"
                         placeholder="Project inquiry or role discussion"
-                        className="w-full h-11 px-3.5 rounded-lg bg-background/70 border border-input focus:bg-background focus:border-foreground/40 focus:ring-2 focus:ring-ring/15 outline-none transition-all duration-200 text-sm placeholder:text-muted-foreground/45"
+                        className="w-full h-11 px-3.5 rounded-lg bg-background/70 border border-input focus:bg-background focus:border-foreground/40 focus:ring-2 focus:ring-ring/15 outline-none transition-all duration-200 text-base sm:text-sm placeholder:text-muted-foreground/45"
                       />
                     </div>
 
@@ -351,7 +351,7 @@ export function ContactSection() {
                         name="message"
                         placeholder="Tell me about your project, timeline, or goals..."
                         rows={5}
-                        className="w-full px-3.5 py-3 rounded-lg bg-background/70 border border-input focus:bg-background focus:border-foreground/40 focus:ring-2 focus:ring-ring/15 outline-none transition-all duration-200 text-sm placeholder:text-muted-foreground/45 resize-none"
+                        className="w-full px-3.5 py-3 rounded-lg bg-background/70 border border-input focus:bg-background focus:border-foreground/40 focus:ring-2 focus:ring-ring/15 outline-none transition-all duration-200 text-base sm:text-sm placeholder:text-muted-foreground/45 resize-none"
                       />
                     </div>
 

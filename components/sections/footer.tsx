@@ -102,8 +102,8 @@ export function Footer() {
             </div>
           </div>
 
-          {/* Navigation */}
-          <div className="space-y-4 md:col-span-3">
+          {/* Navigation (desktop — mobile already has the fixed bottom nav) */}
+          <div className="hidden md:block space-y-4 md:col-span-3">
             <p className="font-mono text-[10px] font-medium uppercase tracking-widest text-muted-foreground">
               Navigation
             </p>

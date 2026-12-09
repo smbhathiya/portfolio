@@ -65,7 +65,7 @@ export function ServicesSection() {
     <section
       id="services"
       ref={sectionRef}
-      className="py-24 md:py-32 relative overflow-hidden border-t border-border/60"
+      className="py-16 md:py-28 relative overflow-hidden border-t border-border/60"
     >
       <div className="container px-5 md:px-8 max-w-7xl mx-auto relative z-10">
         {/* Header */}
@@ -100,7 +100,7 @@ export function ServicesSection() {
               <Link
                 key={service.id}
                 href={`/services#${service.id}`}
-                className="service-card group relative overflow-hidden flex flex-col rounded-2xl border border-border/80 bg-card/80 p-6 md:p-7 hover:border-foreground/25 hover:-translate-y-1 hover:shadow-sm transition-all duration-300"
+                className="service-card group relative overflow-hidden flex flex-col rounded-2xl border border-border/80 bg-card/80 p-5 md:p-7 hover:border-foreground/25 hover:-translate-y-1 hover:shadow-sm transition-all duration-300"
               >
                 <div
                   aria-hidden="true"

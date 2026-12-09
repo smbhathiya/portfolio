@@ -59,7 +59,7 @@ export function ProjectsSection() {
     <section
       id="projects"
       ref={sectionRef}
-      className="py-24 md:py-32 relative overflow-hidden border-t border-border/60"
+      className="py-16 md:py-28 relative overflow-hidden border-t border-border/60"
     >
       <div className="container px-5 md:px-8 max-w-7xl mx-auto relative z-10">
         {/* Header */}

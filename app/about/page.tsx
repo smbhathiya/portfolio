@@ -94,7 +94,7 @@ export default function AboutPage() {
   };
 
   return (
-    <main className="py-28 md:py-36 relative overflow-hidden">
+    <main className="pt-24 pb-16 md:py-36 relative overflow-hidden">
       <JsonLd data={jsonLd} />
 
       <div className="container px-5 md:px-8 max-w-6xl mx-auto relative z-10">
@@ -165,7 +165,7 @@ export default function AboutPage() {
           </div>
 
           <div className="lg:col-span-5 flex justify-center">
-            <div className="relative w-full max-w-[320px] sm:max-w-[360px]">
+            <div className="relative w-full max-w-[300px] sm:max-w-[340px] lg:max-w-[360px]">
               <div
                 className="absolute top-[10%] left-1/2 -translate-x-1/2 w-[85%] aspect-square rounded-full bg-radial from-foreground/[0.08] dark:from-white/[0.08] via-transparent to-transparent blur-3xl pointer-events-none"
                 aria-hidden="true"

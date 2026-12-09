@@ -173,26 +173,24 @@ export function NavBar() {
           </nav>
 
           {/* Right controls */}
-          <div className="flex items-center gap-2.5">
-            <div className="hidden md:block">
-              <Button
-                size="sm"
-                className="h-9 px-4 rounded-full text-xs font-medium tracking-wide gap-1.5"
-                asChild
+          <div className="flex items-center gap-2 sm:gap-2.5">
+            <Button
+              size="sm"
+              className="h-8 sm:h-9 px-3.5 sm:px-4 rounded-full text-[11px] sm:text-xs font-medium tracking-wide gap-1 sm:gap-1.5"
+              asChild
+            >
+              <a
+                href="https://wa.me/94758041606"
+                target="_blank"
+                rel="noopener noreferrer"
               >
-                <a
-                  href="https://wa.me/94758041606"
-                  target="_blank"
-                  rel="noopener noreferrer"
-                >
-                  Hire Me
-                  <IconArrowUpRight className="w-3.5 h-3.5" />
-                </a>
-              </Button>
-            </div>
+                Hire Me
+                <IconArrowUpRight className="w-3.5 h-3.5" />
+              </a>
+            </Button>
 
             <ModeToggle
-              className="h-9 w-9 rounded-full border border-border/70 bg-card/60 hover:bg-accent transition-colors"
+              className="h-8 w-8 sm:h-9 sm:w-9 rounded-full border border-border/70 bg-card/60 hover:bg-accent transition-colors"
               iconSize="h-4 w-4"
             />
           </div>
@@ -204,8 +202,8 @@ export function NavBar() {
         className="fixed bottom-0 left-0 right-0 z-50 md:hidden"
         aria-label="Mobile navigation"
       >
-        <div className="glass-frosted glass-edge-t relative px-2 pt-2 pb-[calc(10px+env(safe-area-inset-bottom,0px))]">
-          <div className="flex items-center justify-around">
+        <div className="glass-frosted glass-edge-t relative px-1.5 pt-1.5 pb-[calc(8px+env(safe-area-inset-bottom,0px))]">
+          <div className="flex items-center justify-between">
             {navItems.map((item) => {
               const Icon = item.icon;
               const isActive = activeSection === item.href;
@@ -220,13 +218,13 @@ export function NavBar() {
                     }
                   }}
                   className={cn(
-                    "relative flex flex-col items-center gap-1 px-3 py-1.5 rounded-xl min-w-[56px] transition-colors duration-200",
+                    "relative flex-1 flex flex-col items-center justify-center gap-1 py-1.5 min-h-[48px] rounded-xl transition-colors duration-200",
                     isActive ? "text-foreground" : "text-muted-foreground",
                   )}
                   aria-label={item.label}
                 >
                   {isActive && (
-                    <span className="absolute -top-2 h-0.5 w-6 rounded-full bg-primary" />
+                    <span className="absolute -top-1.5 h-0.5 w-6 rounded-full bg-primary" />
                   )}
                   <Icon
                     className={cn(
@@ -234,7 +232,7 @@ export function NavBar() {
                       isActive ? "w-5 h-5 scale-105" : "w-5 h-5 opacity-75",
                     )}
                   />
-                  <span className="relative z-10 text-[10px] font-medium tracking-wide">
+                  <span className="relative z-10 text-[10px] font-medium tracking-wide leading-none">
                     {item.label}
                   </span>
                 </Link>

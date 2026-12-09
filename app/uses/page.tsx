@@ -121,7 +121,7 @@ export default function UsesPage() {
   };
 
   return (
-    <main className="py-28 md:py-36 relative overflow-hidden">
+    <main className="pt-24 pb-16 md:py-36 relative overflow-hidden">
       <JsonLd data={jsonLd} />
 
       <div className="container px-5 md:px-8 max-w-4xl mx-auto relative z-10">
