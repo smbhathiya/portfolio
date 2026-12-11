@@ -74,7 +74,16 @@ export const metadata: Metadata = {
     title: DEFAULT_TITLE,
     description: DEFAULT_DESCRIPTION,
     url: SITE_URL,
-    images: [{ ...OG_IMAGE, type: "image/jpeg" }],
+    images: [
+      { ...OG_IMAGE, type: "image/jpeg" },
+      {
+        url: PERSON.image,
+        width: PERSON.imageWidth,
+        height: PERSON.imageHeight,
+        alt: `${PERSON.name} - ${PERSON.jobTitle}`,
+        type: "image/jpeg",
+      },
+    ],
   },
   twitter: {
     card: "summary_large_image",
@@ -104,6 +113,7 @@ export const metadata: Metadata = {
   manifest: "/site.webmanifest",
   appleWebApp: { title: SITE_NAME, statusBarStyle: "default" },
   other: {
+    thumbnail: absoluteUrl(PERSON.image),
     "msapplication-TileColor": "#000000",
     "msapplication-config": "/browserconfig.xml",
     "mobile-web-app-capable": "yes",
@@ -131,17 +141,21 @@ const siteGraph = {
   "@context": "https://schema.org",
   "@graph": [
     {
+      "@type": "ImageObject",
+      "@id": `${SITE_URL}/#primaryimage`,
+      url: absoluteUrl(PERSON.image),
+      contentUrl: absoluteUrl(PERSON.image),
+      width: PERSON.imageWidth,
+      height: PERSON.imageHeight,
+      caption: `${PERSON.name} - ${PERSON.jobTitle} in Sri Lanka`,
+    },
+    {
       "@type": "Person",
       "@id": `${SITE_URL}/#person`,
       name: PERSON.name,
       alternateName: PERSON.alternateName,
       url: SITE_URL,
-      image: {
-        "@type": "ImageObject",
-        url: absoluteUrl(PERSON.image),
-        width: PERSON.imageWidth,
-        height: PERSON.imageHeight,
-      },
+      image: { "@id": `${SITE_URL}/#primaryimage` },
       jobTitle: PERSON.jobTitle,
       worksFor: [
         { "@type": "Organization", name: "Ishara Madhushan Online School (IMOS)" },

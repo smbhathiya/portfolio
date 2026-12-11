@@ -19,6 +19,8 @@ const profilePage = {
   url: SITE_URL,
   name: "Bhathiya Lakshan - Full Stack Software Engineer",
   mainEntity: { "@id": `${SITE_URL}/#person` },
+  primaryImageOfPage: { "@id": `${SITE_URL}/#primaryimage` },
+  image: { "@id": `${SITE_URL}/#primaryimage` },
   isPartOf: { "@id": `${SITE_URL}/#website` },
   inLanguage: "en",
 };
