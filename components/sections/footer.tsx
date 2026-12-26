@@ -1,5 +1,6 @@
 "use client";
 
+import { useSyncExternalStore } from "react";
 import Link from "next/link";
 import Image from "next/image";
 import logoImg from "@/public/logo.png";
@@ -55,8 +56,15 @@ const socials = [
   },
 ];
 
+const subscribeToNothing = () => () => {};
+
 export function Footer() {
-  const currentYear = new Date().getFullYear();
+  // Read on the client only: the page HTML may have been built last year.
+  const currentYear = useSyncExternalStore<number | null>(
+    subscribeToNothing,
+    () => new Date().getFullYear(),
+    () => null,
+  );
   const pathname = usePathname();
   const isHome = pathname === "/";
   const { season, isWinter, snowEnabled, toggleSnow } = useSeasonal();
@@ -165,7 +173,7 @@ export function Footer() {
               >
                 +94 75 804 1606
               </a>
-              <span className="text-sm text-muted-foreground/75">
+              <span className="text-sm text-muted-foreground">
                 Kadawatha, Sri Lanka
               </span>
             </div>
@@ -202,7 +210,7 @@ export function Footer() {
                 <span>Effects: {snowEnabled ? "On" : "Off"}</span>
               </button>
             )}
-            <p className="font-mono text-[11px] text-muted-foreground/70">
+            <p className="font-mono text-[11px] text-muted-foreground">
               Built with Next.js &amp; TypeScript
             </p>
           </div>

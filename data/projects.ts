@@ -75,6 +75,49 @@ const projectsData: Project[] = [
     isInternal: true,
   },
   {
+    id: 18,
+    slug: "fading-earth",
+    metaDescription:
+      "Fading Earth is an interactive website about 34 endangered animals: how many are left, where they live, what threatens them and what keeps them alive.",
+    title: "Fading Earth",
+    description:
+      "An interactive website about 34 endangered animals: how many are left, where they live, what threatens them, and what is keeping them alive. Built with Next.js, with the particle animals and the globe drawn directly in WebGL.",
+    images: ["/projects/fadingearth.jpg"],
+    tagline: "Interactive Endangered Animals Website",
+    stack: ["Next.js", "React", "TypeScript", "WebGL"],
+    features: [
+      "Particle animals and an interactive globe drawn directly in WebGL",
+      "A page for each of the 34 animals, with search and filters",
+      "Map, comparison, threats and numbers pages",
+      "File-based content: adding one JSON file updates pages, counts and map",
+    ],
+    tag: ["All", "Web"],
+    gitUrl: "https://github.com/smbhathiya/fading-earth",
+    previewUrl: "https://fading-earth.bhathiya.dev",
+  },
+  {
+    id: 8,
+    slug: "leafront",
+    metaDescription:
+      "Leafront is a free, open-source library of 30 multi-page business website templates. Preview the full site and download it as a Next.js project.",
+    title: "Leafront",
+    description:
+      "A free library of 30 complete business website templates across 10 industries, from restaurants and real estate to healthcare and SaaS. Preview every page of a design, then download it as a ready-to-run Next.js project.",
+    images: ["/projects/leafront.jpg"],
+    tagline: "Free Business Website Templates",
+    stack: ["Next.js", "React", "TypeScript", "Tailwind CSS"],
+    features: [
+      "30 multi-page templates across 10 business types",
+      "Full-site preview of every template before downloading",
+      "ZIP download of a complete Next.js project with real routes",
+      "All text, prices, photos and colors editable in one file",
+      "Per-page metadata, structured data, sitemap and robots file",
+    ],
+    tag: ["All", "Web", "Open Source"],
+    gitUrl: "https://github.com/smbhathiya/leafront",
+    previewUrl: "https://leafront.bhathiya.dev",
+  },
+  {
     id: 17,
     slug: "beez-video-studio",
     metaDescription:
@@ -148,7 +191,30 @@ const projectsData: Project[] = [
     images: ["/projects/toolkit.jpg"],
     tagline: "Free Online Utility Tools",
     tag: ["All", "Web"],
+    gitUrl: "https://github.com/smbhathiya/utilbee",
     previewUrl: "https://utilbee.bhathiya.dev",
+  },
+  {
+    id: 19,
+    slug: "travel-nxt",
+    metaDescription:
+      "TravelNxt is a travel recommendation web app for Sri Lanka that suggests destinations from your interests, built with Next.js, PostgreSQL and FastAPI.",
+    title: "TravelNxt",
+    description:
+      "A personalized travel recommendation app for discovering destinations in Sri Lanka. Users pick their interests and get scored suggestions from a separate Python API that uses machine learning models for interest matching and review sentiment.",
+    images: ["/projects/travelnxt.jpg"],
+    tagline: "Sri Lanka Travel Recommendation App",
+    stack: ["Next.js", "TypeScript", "PostgreSQL", "Prisma", "Clerk", "Python", "FastAPI"],
+    features: [
+      "Destination recommendations scored against each user's interests",
+      "Python FastAPI service with machine learning models",
+      "Sentiment analysis of location reviews",
+      "Location search, categories and bookmarks",
+      "User accounts with Clerk authentication",
+    ],
+    tag: ["All", "Web", "Full Stack"],
+    gitUrl: "https://github.com/smbhathiya/travel-nxt",
+    previewUrl: "https://travel-nxt.vercel.app",
   },
   {
     id: 12,
@@ -166,6 +232,7 @@ const projectsData: Project[] = [
       "Practical tips for sustainable, eco-friendly living",
     ],
     tag: ["All", "Web"],
+    gitUrl: "https://github.com/smbhathiya/green-planet",
     previewUrl: "https://greenplanet.bhathiya.dev",
   },
   {
@@ -186,8 +253,28 @@ const projectsData: Project[] = [
       "Motion-driven dashboard UI",
     ],
     tag: ["All", "Web"],
-    gitUrl: "https://github.com/smbhathiya/life-plus-web.git",
+    gitUrl: "https://github.com/smbhathiya/life-plus",
     previewUrl: "https://lifeplus.bhathiya.dev",
+  },
+  {
+    id: 20,
+    slug: "today-weather",
+    metaDescription:
+      "Today Weather is a simple weather web app with current conditions, today's forecast and a 5-day outlook, built with Next.js and the OpenWeather API.",
+    title: "Today Weather",
+    description:
+      "A simple weather app with real-time conditions, today's forecast, and a 5-day outlook for any city, powered by the OpenWeather API.",
+    images: ["/projects/todayweather.jpg"],
+    tagline: "Real-Time Weather Web App",
+    stack: ["Next.js", "TypeScript", "Tailwind CSS", "OpenWeather API"],
+    features: [
+      "Current temperature, humidity and wind speed",
+      "Today's forecast and a 5-day outlook",
+      "City search and automatic location detection",
+    ],
+    tag: ["All", "Web"],
+    gitUrl: "https://github.com/smbhathiya/today-weather",
+    previewUrl: "https://todayweather.bhathiya.dev",
   },
   {
     id: 9,
@@ -207,26 +294,6 @@ const projectsData: Project[] = [
     previewUrl: "https://vantagecar.bhathiya.dev",
   },
   {
-    id: 8,
-    slug: "business-landing-page-template",
-    metaDescription:
-      "Free, open-source business landing page template built with Next.js and Tailwind CSS. Clean, fully responsive single-page layout, ready to deploy.",
-    title: "Business Landing Page - Open Source Template",
-    description:
-      "A clean, modern, and fully responsive single-page website template designed for businesses. Built using Next.js and Tailwind CSS, perfect for rapid deployment.",
-    images: ["/projects/landingpage.jpg"],
-    tagline: "Next.js Template",
-    stack: ["Next.js", "Tailwind CSS"],
-    features: [
-      "Clean, modern single-page layout for businesses",
-      "Fully responsive across devices",
-      "Ready for rapid deployment",
-    ],
-    tag: ["All", "Web"],
-    gitUrl: "https://github.com/smbhathiya/landing-page-2025.git",
-    previewUrl: "https://landing.bhathiya.dev",
-  },
-  {
     id: 5,
     slug: "bliss-cafe-coffee-shop",
     metaDescription:
@@ -238,6 +305,7 @@ const projectsData: Project[] = [
     tagline: "Coffee Shop Website",
     stack: ["Next.js", "Tailwind CSS"],
     tag: ["All", "Web"],
+    gitUrl: "https://github.com/smbhathiya/bliss-cafe",
     previewUrl: "https://blisscafe.bhathiya.dev",
   },
 ];

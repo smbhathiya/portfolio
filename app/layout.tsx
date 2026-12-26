@@ -240,6 +240,10 @@ export default function RootLayout({
     >
       <head>
         <JsonLd data={siteGraph} />
+        {/* Without JavaScript nothing would ever remove the loading screen. */}
+        <noscript>
+          <style>{".page-loader{display:none!important}"}</style>
+        </noscript>
       </head>
       <body className="antialiased font-sans" suppressHydrationWarning>
         <ThemeProvider

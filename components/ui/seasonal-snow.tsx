@@ -6,6 +6,7 @@ import {
   useEffect,
   useRef,
   useState,
+  useSyncExternalStore,
   type ReactNode,
 } from "react";
 import { useTheme } from "next-themes";
@@ -42,9 +43,17 @@ export function useSeasonal() {
 
 const STORAGE_KEY = "bhathiya_seasonal_fx";
 
+const subscribeToNothing = () => () => {};
+
 export function SeasonalProvider({ children }: { children: ReactNode }) {
-  const season = getCurrentSeason();
-  const [snowEnabled, setSnowEnabled] = useState(() => season !== null);
+  // Pages are prerendered at build time, so the server snapshot must not depend
+  // on the date. The real season is applied right after hydration.
+  const season = useSyncExternalStore<Season>(
+    subscribeToNothing,
+    () => getCurrentSeason(),
+    () => null,
+  );
+  const [snowEnabled, setSnowEnabled] = useState(true);
 
   useEffect(() => {
     if (!season) return;
@@ -248,7 +257,7 @@ function SeasonalGreeting({ season }: { season: ActiveSeason }) {
               type="button"
               onClick={dismiss}
               aria-label="Dismiss greeting"
-              className="text-muted-foreground/70 hover:text-foreground transition-colors p-0.5 cursor-pointer shrink-0"
+              className="text-muted-foreground hover:text-foreground transition-colors p-0.5 cursor-pointer shrink-0"
             >
               <IconX className="w-3.5 h-3.5" />
             </button>
