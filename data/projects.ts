@@ -188,7 +188,7 @@ const projectsData: Project[] = [
     title: "UtilBee",
     description:
       "Simple, fast, and free tools for your everyday tasks right in your browser. Features a collection of useful utilities crafted for daily developer and general workflows.",
-    images: ["/projects/toolkit.jpg"],
+    images: ["/projects/utilbee.jpg"],
     tagline: "Free Online Utility Tools",
     tag: ["All", "Web"],
     gitUrl: "https://github.com/smbhathiya/utilbee",
