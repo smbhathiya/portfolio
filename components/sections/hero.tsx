@@ -5,6 +5,7 @@ import Link from "next/link";
 // Static import: transparent background cutout PNG with immutable hashed cache.
 import heroPhoto from "@/public/me-nobg.png";
 import { Button } from "@/components/ui/button";
+import { getPublicProjects } from "@/data/projects";
 import {
   AnimatePresence,
   motion,
@@ -55,7 +56,7 @@ const socials = [
 const metrics = [
   { value: "2+", label: "Years Experience" },
   { value: "10+", label: "Production Systems" },
-  { value: "9+", label: "Public Projects" },
+  { value: String(getPublicProjects().length), label: "Public Projects" },
 ];
 
 const rotatingRoles = [
@@ -382,7 +383,7 @@ export function HeroSection() {
         className="absolute bottom-7 left-1/2 -translate-x-1/2 hidden lg:flex flex-col items-center gap-2 z-20"
         aria-hidden="true"
       >
-        <span className="font-mono text-[10px] font-medium tracking-widest text-muted-foreground/60 uppercase">
+        <span className="font-mono text-[10px] font-medium tracking-widest text-muted-foreground uppercase">
           Scroll
         </span>
         <div className="w-4 h-7 border border-border rounded-full flex justify-center p-1">

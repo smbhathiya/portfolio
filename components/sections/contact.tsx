@@ -6,6 +6,7 @@ import { useGSAP } from "@gsap/react";
 import gsap from "gsap";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
 import { Button } from "@/components/ui/button";
+import { CONTACT_LIMITS } from "@/lib/contact-limits";
 import {
   IconBrandLinkedin,
   IconBrandFacebook,
@@ -119,6 +120,7 @@ export function ContactSection({ standalone = false }: { standalone?: boolean })
       email: formData.get("email") as string,
       subject: formData.get("subject") as string,
       message: formData.get("message") as string,
+      hp_field: formData.get("hp_field") as string,
     };
 
     setStatus("loading");
@@ -310,8 +312,10 @@ export function ContactSection({ standalone = false }: { standalone?: boolean })
                           id="contact-name"
                           required
                           name="name"
+                          autoComplete="name"
+                          maxLength={CONTACT_LIMITS.name}
                           placeholder="John Doe"
-                          className="w-full h-11 px-3.5 rounded-lg bg-background/70 border border-input focus:bg-background focus:border-foreground/40 focus:ring-2 focus:ring-ring/15 outline-none transition-all duration-200 text-base sm:text-sm placeholder:text-muted-foreground/45"
+                          className="w-full h-11 px-3.5 rounded-lg bg-background/70 border border-input focus:bg-background focus:border-foreground/40 focus:ring-2 focus:ring-ring/15 outline-none transition-all duration-200 text-base sm:text-sm placeholder:text-muted-foreground"
                         />
                       </div>
                       <div className="space-y-1.5">
@@ -326,8 +330,10 @@ export function ContactSection({ standalone = false }: { standalone?: boolean })
                           required
                           name="email"
                           type="email"
+                          autoComplete="email"
+                          maxLength={CONTACT_LIMITS.email}
                           placeholder="john@example.com"
-                          className="w-full h-11 px-3.5 rounded-lg bg-background/70 border border-input focus:bg-background focus:border-foreground/40 focus:ring-2 focus:ring-ring/15 outline-none transition-all duration-200 text-base sm:text-sm placeholder:text-muted-foreground/45"
+                          className="w-full h-11 px-3.5 rounded-lg bg-background/70 border border-input focus:bg-background focus:border-foreground/40 focus:ring-2 focus:ring-ring/15 outline-none transition-all duration-200 text-base sm:text-sm placeholder:text-muted-foreground"
                         />
                       </div>
                     </div>
@@ -343,8 +349,9 @@ export function ContactSection({ standalone = false }: { standalone?: boolean })
                         id="contact-subject"
                         required
                         name="subject"
+                        maxLength={CONTACT_LIMITS.subject}
                         placeholder="Project inquiry or role discussion"
-                        className="w-full h-11 px-3.5 rounded-lg bg-background/70 border border-input focus:bg-background focus:border-foreground/40 focus:ring-2 focus:ring-ring/15 outline-none transition-all duration-200 text-base sm:text-sm placeholder:text-muted-foreground/45"
+                        className="w-full h-11 px-3.5 rounded-lg bg-background/70 border border-input focus:bg-background focus:border-foreground/40 focus:ring-2 focus:ring-ring/15 outline-none transition-all duration-200 text-base sm:text-sm placeholder:text-muted-foreground"
                       />
                     </div>
 
@@ -359,14 +366,25 @@ export function ContactSection({ standalone = false }: { standalone?: boolean })
                         id="contact-message"
                         required
                         name="message"
+                        maxLength={CONTACT_LIMITS.message}
                         placeholder="Tell me about your project, timeline, or goals..."
                         rows={5}
-                        className="w-full px-3.5 py-3 rounded-lg bg-background/70 border border-input focus:bg-background focus:border-foreground/40 focus:ring-2 focus:ring-ring/15 outline-none transition-all duration-200 text-base sm:text-sm placeholder:text-muted-foreground/45 resize-none"
+                        className="w-full px-3.5 py-3 rounded-lg bg-background/70 border border-input focus:bg-background focus:border-foreground/40 focus:ring-2 focus:ring-ring/15 outline-none transition-all duration-200 text-base sm:text-sm placeholder:text-muted-foreground resize-none"
+                      />
+                    </div>
+
+                    {/* Honeypot: hidden from people, often filled in by bots */}
+                    <div className="hidden" aria-hidden="true">
+                      <input
+                        type="text"
+                        name="hp_field"
+                        tabIndex={-1}
+                        autoComplete="off"
                       />
                     </div>
 
                     {status === "error" && (
-                      <div className="flex items-center gap-2.5 text-sm text-destructive bg-destructive/8 border border-destructive/20 rounded-lg px-4 py-3">
+                      <div role="alert" className="flex items-center gap-2.5 text-sm text-destructive bg-destructive/8 border border-destructive/20 rounded-lg px-4 py-3">
                         <IconAlertCircle className="h-4 w-4 shrink-0" />
                         <span>{errorMsg}</span>
                       </div>

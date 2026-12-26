@@ -26,7 +26,7 @@ export const education = [
   {
     title: "BSc (Hons) in Software Engineering",
     institution: "Cardiff Metropolitan University",
-    duration: "2024 -2025",
+    duration: "2024 - 2025",
     description:
       "Completed a Bachelor's degree in Software Engineering with a focus on modern web development, software architecture, and project management.",
   },

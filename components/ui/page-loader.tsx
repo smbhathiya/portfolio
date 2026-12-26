@@ -47,13 +47,13 @@ const seasonAccents: Record<
 
 const bootLines = [
   { prefix: "$", text: "bhathiya --init", isCommand: true, delay: 0.03 },
-  { prefix: "›", text: "resolving host bhathiya.dev", isCommand: false, delay: 0.14 },
-  { prefix: "✓", text: "secure connection established", isCommand: false, delay: 0.27 },
-  { prefix: "✓", text: "syncing profile & timeline", isCommand: false, delay: 0.41 },
-  { prefix: "✓", text: "indexing featured projects", isCommand: false, delay: 0.56 },
-  { prefix: "✓", text: "hydrating ui & motion engine", isCommand: false, delay: 0.72 },
-  { prefix: "✓", text: "applying theme preferences", isCommand: false, delay: 0.88 },
-  { prefix: "✓", text: "ready — welcome", isCommand: false, delay: 1.04 },
+  { prefix: "›", text: "resolving host bhathiya.dev", isCommand: false, delay: 0.06 },
+  { prefix: "✓", text: "secure connection established", isCommand: false, delay: 0.11 },
+  { prefix: "✓", text: "syncing profile & timeline", isCommand: false, delay: 0.16 },
+  { prefix: "✓", text: "indexing featured projects", isCommand: false, delay: 0.21 },
+  { prefix: "✓", text: "hydrating ui & motion engine", isCommand: false, delay: 0.26 },
+  { prefix: "✓", text: "applying theme preferences", isCommand: false, delay: 0.31 },
+  { prefix: "✓", text: "ready — welcome", isCommand: false, delay: 0.36 },
 ];
 
 export function PageLoader() {
@@ -67,7 +67,7 @@ export function PageLoader() {
       "(prefers-reduced-motion: reduce)",
     ).matches;
 
-    const delay = prefersReduced ? 0 : 1550;
+    const delay = prefersReduced ? 0 : 650;
     const timer = window.setTimeout(() => setVisible(false), delay);
 
     return () => window.clearTimeout(timer);
@@ -80,8 +80,8 @@ export function PageLoader() {
           key="page-loader"
           initial={{ opacity: 1 }}
           exit={{ opacity: 0 }}
-          transition={{ duration: 0.45, ease: "easeInOut" }}
-          className="fixed inset-0 z-[100] flex items-center justify-center bg-background px-6 pointer-events-auto overflow-hidden"
+          transition={{ duration: 0.25, ease: "easeInOut" }}
+          className="page-loader fixed inset-0 z-[100] flex items-center justify-center bg-background px-6 pointer-events-auto overflow-hidden"
           aria-hidden="true"
         >
           {/* Subtle seasonal ambient glow behind the frameless terminal lines */}
@@ -102,7 +102,7 @@ export function PageLoader() {
                 initial={{ opacity: 0, x: -6 }}
                 animate={{ opacity: 1, x: 0 }}
                 transition={{
-                  duration: 0.25,
+                  duration: 0.15,
                   delay: line.delay,
                   ease: "easeOut",
                 }}
