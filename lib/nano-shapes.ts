@@ -2,7 +2,8 @@
  * Point clouds for the nano swarm. Each builder places the same number of
  * particles, so particle n can fly from its spot in one shape to the next.
  *
- * Positions are xyz triples, roughly within a unit sphere.
+ * Particles are six numbers: a start xyz, then the xyz path they flow along.
+ * Atoms have no path and stay put. Everything fits roughly in a unit sphere.
  */
 
 type Point = [number, number, number];
@@ -19,28 +20,45 @@ export function seeded(index: number, salt: number): number {
   return ((hash ^ (hash >>> 15)) >>> 0) / 2 ** 32;
 }
 
-function scatter(point: Point, index: number, amount: number): Point {
+interface Particle {
+  start: Point;
+  path: Point;
+}
+
+/** Moves a point a random way, more often a little than a lot. */
+function scatter(point: Point, index: number, reach: number): Point {
+  const up = seeded(index, 1) * 2 - 1;
+  const around = seeded(index, 2) * TAU;
+  const flat = Math.sqrt(1 - up * up);
+  const distance = seeded(index, 3) ** 2 * reach;
   return [
-    point[0] + (seeded(index, 1) - 0.5) * amount,
-    point[1] + (seeded(index, 2) - 0.5) * amount,
-    point[2] + (seeded(index, 3) - 0.5) * amount,
+    point[0] + Math.cos(around) * flat * distance,
+    point[1] + up * distance,
+    point[2] + Math.sin(around) * flat * distance,
   ];
 }
 
-/** Spreads particles along bonds, with denser clusters at the atoms. */
-function onEdges(edges: Edge[], index: number): Point {
-  const [from, to] = edges[index % edges.length];
-  const roll = seeded(index, 4);
-  if (roll < 0.35) {
-    return scatter(seeded(index, 5) < 0.5 ? from : to, index, 0.045);
+/** A particle flowing along one piece of the structure. */
+function flowing([from, to]: Edge, index: number, spread: number): Particle {
+  return {
+    start: scatter(from, index, spread),
+    path: [to[0] - from[0], to[1] - from[1], to[2] - from[2]],
+  };
+}
+
+/** Mostly particles streaming between atoms, the rest packed into the atoms. */
+function onBonds(
+  bonds: Edge[],
+  index: number,
+  atomShare: number,
+  atomSize: number,
+): Particle {
+  const bond = bonds[index % bonds.length];
+  if (seeded(index, 4) < atomShare) {
+    const atom = bond[seeded(index, 5) < 0.5 ? 0 : 1];
+    return { start: scatter(atom, index, atomSize), path: [0, 0, 0] };
   }
-  const t = (roll - 0.35) / 0.65;
-  const point: Point = [
-    from[0] + (to[0] - from[0]) * t,
-    from[1] + (to[1] - from[1]) * t,
-    from[2] + (to[2] - from[2]) * t,
-  ];
-  return scatter(point, index, 0.012);
+  return flowing(bond, index, 0.014);
 }
 
 /** Carbon-60: the 60 corners of a truncated icosahedron, 90 bonds. */
@@ -178,55 +196,44 @@ function trace(steps: number, at: (t: number) => Point): Edge[] {
   ]);
 }
 
-export interface NanoShape {
-  /** One xyz per particle. */
-  particles: Float32Array;
-  /** Pairs of xyz, one pair per bond line. */
-  bonds: Float32Array;
-}
+const pick = (edges: Edge[], index: number) =>
+  edges[Math.floor(seeded(index, 8) * edges.length)];
 
 /** In travel order: buckyball, nanotube, helix, graphene sheet, coil. */
-export function createNanoShapes(count: number): NanoShape[] {
+export function createNanoShapes(count: number): Float32Array[] {
   const bucky = buckyballEdges();
   const tube = nanotubeEdges();
   const sheet = sheetEdges();
   const rungs = helixRungs();
+  const orbits = ORBIT_TILTS.flatMap((_, ring) =>
+    trace(28, (t) => orbitAt(ring, t * TAU)),
+  );
+  const strands = [0, 1].flatMap((strand) =>
+    trace(44, (t) => helixAt(t, strand)),
+  );
+  const coil = trace(72, coilAt);
 
-  const shapes: { place: (index: number) => Point; bonds: Edge[] }[] = [
-    {
-      place: (i) =>
-        i % 5 === 0
-          ? scatter(orbitAt(Math.floor(seeded(i, 7) * 3), seeded(i, 6) * TAU), i, 0.02)
-          : onEdges(bucky, i),
-      bonds: [
-        ...bucky,
-        ...ORBIT_TILTS.flatMap((_, ring) =>
-          trace(96, (t) => orbitAt(ring, t * TAU)),
-        ),
-      ],
-    },
-    { place: (i) => onEdges(tube, i), bonds: tube },
-    {
-      place: (i) =>
-        seeded(i, 7) < 0.6
-          ? scatter(helixAt(seeded(i, 8), i % 2), i, 0.035)
-          : onEdges(rungs, i),
-      bonds: [
-        ...trace(120, (t) => helixAt(t, 0)),
-        ...trace(120, (t) => helixAt(t, 1)),
-        ...rungs,
-      ],
-    },
-    { place: (i) => onEdges(sheet, i), bonds: sheet },
-    {
-      place: (i) => scatter(coilAt(seeded(i, 10)), i, 0.03 + (i % 3) * 0.05),
-      bonds: trace(240, coilAt),
-    },
+  const builders: ((index: number) => Particle)[] = [
+    (i) =>
+      i % 6 === 0
+        ? flowing(pick(orbits, i), i, 0.03)
+        : onBonds(bucky, i, 0.45, 0.075),
+    (i) => onBonds(tube, i, 0.4, 0.035),
+    (i) =>
+      seeded(i, 7) < 0.62
+        ? flowing(pick(strands, i), i, 0.085)
+        : onBonds(rungs, i, 0.35, 0.07),
+    (i) => onBonds(sheet, i, 0.4, 0.035),
+    (i) => flowing(pick(coil, i), i, 0.2),
   ];
 
-  return shapes.map(({ place, bonds }) => {
-    const particles = new Float32Array(count * 3);
-    for (let i = 0; i < count; i++) particles.set(place(i), i * 3);
-    return { particles, bonds: new Float32Array(bonds.flat(2)) };
+  return builders.map((build) => {
+    const particles = new Float32Array(count * 6);
+    for (let i = 0; i < count; i++) {
+      const { start, path } = build(i);
+      particles.set(start, i * 6);
+      particles.set(path, i * 6 + 3);
+    }
+    return particles;
   });
 }

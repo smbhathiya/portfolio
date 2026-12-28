@@ -223,7 +223,7 @@ export function HeroSection() {
                       {rotatingRoles[roleIndex]}
                     </motion.span>
                   </AnimatePresence>
-                  <span className="hidden sm:inline opacity-40">/</span>
+                  <span className="hidden sm:inline opacity-40">|</span>
                   <span className="hidden sm:inline shrink-0">Sri Lanka</span>
                 </div>
 

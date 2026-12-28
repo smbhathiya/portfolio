@@ -57,6 +57,8 @@ const RIPPLE_SECONDS = 1.6;
 const VERTEX = `
 attribute vec3 from;
 attribute vec3 to;
+attribute vec3 fromPath;
+attribute vec3 toPath;
 attribute vec4 seed;
 uniform vec2 screen;
 uniform vec2 center;
@@ -72,13 +74,16 @@ uniform vec3 mainColor;
 uniform vec3 accentColor;
 uniform float opacity;
 varying vec4 color;
+varying float softness;
+varying float heat;
 
 void main() {
   vec2 pixel;
   float depth;
   float glow = 0.0;
+  float presence = 1.0;
 
-  if (seed.w < 0.09) {
+  if (seed.w < 0.035) {
     // A few particles never join a shape and drift across the whole screen.
     vec2 drift = vec2(sin(time * 0.13 + seed.x * 40.0), cos(time * 0.11 + seed.y * 40.0));
     pixel = (seed.xy + drift * 0.03) * screen;
@@ -87,7 +92,11 @@ void main() {
   } else {
     // Particles leave one after another, so the swarm streams between shapes.
     float t = smoothstep(0.0, 1.0, clamp(travel * 1.6 - seed.x * 0.6, 0.0, 1.0));
-    vec3 p = mix(from, to, t);
+    // Nanobots stream along the structure, fading at each end of their path.
+    float trip = fract(seed.y + time * (0.05 + seed.z * 0.09));
+    vec3 p = mix(from + fromPath * trip, to + toPath * trip, t);
+    float moving = step(0.0001, dot(mix(fromPath, toPath, t), mix(fromPath, toPath, t)));
+    presence = mix(1.0, smoothstep(0.0, 0.12, trip) * smoothstep(1.0, 0.88, trip), moving);
     float flight = sin(t * 3.14159);
     p += (seed.xyz - 0.5) * flight * 1.2;
     // Bands of energy run through the structure.
@@ -119,27 +128,38 @@ void main() {
   glow += field * 0.8 + wave;
 
   float near = clamp(depth * 0.5 + 0.5, 0.0, 1.0);
-  float atom = step(0.93, seed.z);
+  // A few particles are bright atoms; a few float close to the lens, out of focus.
+  float atom = step(0.965, seed.z);
+  float lens = step(0.9965, seed.x) * step(0.035, seed.w);
+  heat = clamp(atom * 0.7 + glow * 0.8, 0.0, 1.0);
+  softness = lens;
   gl_Position = vec4(pixel.x / screen.x * 2.0 - 1.0, 1.0 - pixel.y / screen.y * 2.0, 0.0, 1.0);
   // Twice the visible dot, leaving room for its halo.
-  gl_PointSize = (1.5 + near * 1.8 + atom * 2.8 + glow * 1.4) * 2.2 * ratio;
-  float twinkle = 0.85 + 0.15 * sin(time * 2.0 + seed.y * 40.0);
+  float dotSize = 0.95 + near * near * 1.5 + atom * 1.9 + glow * 1.0;
+  gl_PointSize = mix(dotSize * 2.4, 13.0 + seed.y * 12.0, lens) * ratio;
+  float twinkle = 0.75 + 0.25 * sin(time * (1.5 + seed.x * 2.0) + seed.y * 40.0);
+  float light = 0.2 + near * near * 0.75 + atom * 0.25 + glow * 0.45;
   color = vec4(
-    mix(mainColor, accentColor, smoothstep(0.25, 0.75, seed.y * 0.5 + near * 0.5)),
-    clamp((0.16 + near * 0.6 + glow * 0.4) * twinkle, 0.0, 1.0) * opacity
+    mix(accentColor, mainColor, smoothstep(0.2, 0.8, near * 0.5 + seed.y * 0.5)),
+    clamp(mix(light * twinkle, 0.16, lens), 0.0, 1.0) * presence * opacity
   );
 }`;
 
 const FRAGMENT = `
 precision mediump float;
 varying vec4 color;
-uniform float isBond;
+varying float softness;
+varying float heat;
+uniform float isDark;
 void main() {
   float reach = length(gl_PointCoord - 0.5) * 2.0;
-  float core = 1.0 - smoothstep(0.32, 0.5, reach);
-  float halo = pow(max(0.0, 1.0 - reach), 2.0) * 0.45;
-  float edge = isBond > 0.5 ? 1.0 : min(core + halo, 1.0);
-  gl_FragColor = vec4(color.rgb, 1.0) * color.a * edge;
+  float core = 1.0 - smoothstep(0.3, 0.5, reach);
+  float halo = pow(max(0.0, 1.0 - reach), 2.0) * (0.35 + heat * 0.5);
+  float blurred = pow(max(0.0, 1.0 - reach * reach), 2.0);
+  float shape = mix(min(core + halo, 1.0), blurred, softness);
+  // On dark pages the hottest particles burn white at the centre.
+  vec3 lit = mix(color.rgb, vec3(1.0), core * heat * 0.75 * isDark);
+  gl_FragColor = vec4(lit, 1.0) * color.a * shape;
 }`;
 
 function toRgb(hex: string): [number, number, number] {
@@ -198,12 +218,12 @@ export function NanoSwarm({ season }: { season: Season }) {
     const gl = canvas?.getContext("webgl", {
       alpha: true,
       premultipliedAlpha: true,
-      antialias: true,
+      antialias: false,
       depth: false,
     });
     if (!canvas || !gl) return;
 
-    const count = window.innerWidth < 768 ? 2600 : 5200;
+    const count = window.innerWidth < 768 ? 6500 : 15000;
     const shapes = createNanoShapes(count);
     const seeds = new Float32Array(count * 4);
     for (let i = 0; i < seeds.length; i++) seeds[i] = seeded(i, 20);
@@ -214,7 +234,6 @@ export function NanoSwarm({ season }: { season: Season }) {
     const uniforms = new Map<string, WebGLUniformLocation | null>();
     let program: WebGLProgram | null = null;
     let buffers: WebGLBuffer[] = [];
-    let bondBuffers: WebGLBuffer[] = [];
     let seedBuffer: WebGLBuffer | null = null;
     let width = 0;
     let height = 0;
@@ -235,8 +254,7 @@ export function NanoSwarm({ season }: { season: Season }) {
       program = createProgram(gl);
       uniforms.clear();
       if (!program) return;
-      buffers = shapes.map((shape) => createBuffer(shape.particles));
-      bondBuffers = shapes.map((shape) => createBuffer(shape.bonds));
+      buffers = shapes.map(createBuffer);
       seedBuffer = createBuffer(seeds);
       gl.enable(gl.BLEND);
     };
@@ -248,31 +266,23 @@ export function NanoSwarm({ season }: { season: Season }) {
       return uniforms.get(name) ?? null;
     };
 
-    const bind = (name: string, buffer: WebGLBuffer | null, parts: number) => {
+    const bind = (
+      name: string,
+      buffer: WebGLBuffer | null,
+      size: number,
+      stride = 0,
+      offset = 0,
+    ) => {
       if (!program) return;
       const location = gl.getAttribLocation(program, name);
       gl.bindBuffer(gl.ARRAY_BUFFER, buffer);
       gl.enableVertexAttribArray(location);
-      gl.vertexAttribPointer(location, parts, gl.FLOAT, false, 0, 0);
+      gl.vertexAttribPointer(location, size, gl.FLOAT, false, stride, offset);
     };
 
     /** Shape for a whole stage: 0, 1, 2, 3, 4, 1, 2, 3, 4, 1… */
     const stopIndex = (whole: number) =>
       whole === 0 ? 0 : ((whole - 1) % (shapes.length - 1)) + 1;
-
-    const drawBonds = (index: number, travel: number, opacity: number) => {
-      if (!program || opacity <= 0) return;
-      bind("from", bondBuffers[index], 3);
-      bind("to", bondBuffers[index], 3);
-      // Every bond end shares one neutral seed, so it stays with its shape.
-      const seed = gl.getAttribLocation(program, "seed");
-      gl.disableVertexAttribArray(seed);
-      gl.vertexAttrib4f(seed, 0.5, 0.5, 0.5, 1);
-      gl.uniform1f(uniform("travel"), travel);
-      gl.uniform1f(uniform("opacity"), opacity);
-      gl.uniform1f(uniform("isBond"), 1);
-      gl.drawArrays(gl.LINES, 0, shapes[index].bonds.length / 3);
-    };
 
     const draw = () => {
       if (!program || !colorsRef.current || !width) return;
@@ -294,8 +304,11 @@ export function NanoSwarm({ season }: { season: Season }) {
       // Light adds up on dark pages; on light pages it has to cover instead.
       gl.blendFunc(gl.ONE, isDark ? gl.ONE : gl.ONE_MINUS_SRC_ALPHA);
       gl.useProgram(program);
-      bind("from", buffers[fromIndex], 3);
-      bind("to", buffers[toIndex], 3);
+      // Each particle is six floats: where it starts and the path it follows.
+      bind("from", buffers[fromIndex], 3, 24, 0);
+      bind("fromPath", buffers[fromIndex], 3, 24, 12);
+      bind("to", buffers[toIndex], 3, 24, 0);
+      bind("toPath", buffers[toIndex], 3, 24, 12);
       bind("seed", seedBuffer, 4);
       gl.uniform2f(uniform("screen"), width, height);
       gl.uniform2f(
@@ -315,15 +328,9 @@ export function NanoSwarm({ season }: { season: Season }) {
       gl.uniform3fv(uniform("accentColor"), toRgb(colors[1]));
       // Scrolling turns the structure as well as moving it.
       gl.uniform1f(uniform("spin"), stage * 1.1);
-      const opacity = mix(a.opacity, b.opacity, eased);
-      gl.uniform1f(uniform("opacity"), opacity);
-      gl.uniform1f(uniform("isBond"), 0);
+      gl.uniform1f(uniform("opacity"), mix(a.opacity, b.opacity, eased));
+      gl.uniform1f(uniform("isDark"), isDark ? 1 : 0);
       gl.drawArrays(gl.POINTS, 0, count);
-
-      // Bonds dissolve as the swarm takes off and form again as it lands.
-      const bondStrength = isDark ? 0.5 : 0.6;
-      drawBonds(fromIndex, 0, opacity * bondStrength * (1 - linear * 5));
-      drawBonds(toIndex, 1, opacity * bondStrength * (linear * 5 - 4));
     };
 
     // Browsers pause requestAnimationFrame in hidden tabs, so this idles there.
@@ -427,7 +434,7 @@ export function NanoSwarm({ season }: { season: Season }) {
       motionQuery.removeEventListener("change", start);
       canvas.removeEventListener("webglcontextlost", handleLost);
       canvas.removeEventListener("webglcontextrestored", handleRestored);
-      for (const buffer of [...buffers, ...bondBuffers, seedBuffer]) gl.deleteBuffer(buffer);
+      for (const buffer of [...buffers, seedBuffer]) gl.deleteBuffer(buffer);
       gl.deleteProgram(program);
     };
   }, []);
