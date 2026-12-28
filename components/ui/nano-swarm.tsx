@@ -4,7 +4,8 @@ import { usePathname } from "next/navigation";
 import { useTheme } from "next-themes";
 import { useEffect, useRef } from "react";
 import { LOADER_MS } from "@/components/ui/page-loader";
-import { createNanoShapes, seeded } from "@/lib/nano-shapes";
+import { getQuality, lowerQualityIfSlow, onFrame, turnEffectsOff } from "@/lib/effects-quality";
+import { createNanoShape, seeded, SHAPE_COUNT } from "@/lib/nano-shapes";
 import type { Season } from "@/lib/season";
 import { getSeasonColors, hexToRgb, type SeasonColors } from "@/lib/season-colors";
 
@@ -40,6 +41,8 @@ const narrowStops: Stop[] = [
 const SCREENS_PER_STOP = 1.1;
 const RIPPLE_SECONDS = 1.6;
 const ASSEMBLE_SECONDS = 2.6;
+/** Screens faster than this don't get extra frames. */
+const MAX_FPS = 60;
 /** Fainter copies drawn slightly in the past, which read as light trails. */
 const TRAILS = [
   { delay: 0.09, opacity: 0.4 },
@@ -218,11 +221,19 @@ export function NanoSwarm({ season }: { season: Season }) {
       premultipliedAlpha: true,
       antialias: false,
       depth: false,
+      // Without a real graphics chip this would crawl; the page's glow is enough.
+      failIfMajorPerformanceCaveat: true,
     });
-    if (!canvas || !gl) return;
+    if (!canvas) return;
+    if (!gl) {
+      turnEffectsOff();
+      return;
+    }
 
-    const count = window.innerWidth < 768 ? 6500 : 15000;
-    const shapes = createNanoShapes(count);
+    let quality = getQuality();
+    if (quality.particles === 0) return;
+    const fullCount = window.innerWidth < 768 ? 6500 : 15000;
+    const count = Math.round(fullCount * quality.particles);
     const seeds = new Float32Array(count * 4);
     for (let i = 0; i < seeds.length; i++) seeds[i] = seeded(i, 20);
 
@@ -231,7 +242,7 @@ export function NanoSwarm({ season }: { season: Season }) {
     const ripple = { x: 0, y: 0, age: RIPPLE_SECONDS };
     const uniforms = new Map<string, WebGLUniformLocation | null>();
     let program: WebGLProgram | null = null;
-    let buffers: WebGLBuffer[] = [];
+    let buffers: (WebGLBuffer | null)[] = [];
     let seedBuffer: WebGLBuffer | null = null;
     let width = 0;
     let height = 0;
@@ -243,7 +254,12 @@ export function NanoSwarm({ season }: { season: Season }) {
     // Below zero is waiting: assembly begins as the page loader clears.
     let assembled = -LOADER_MS / 1000 / ASSEMBLE_SECONDS;
     let lastFrame = 0;
-    let rafId = 0;
+    let stopFrames = () => {};
+    let wasBusy = false;
+    let prepareId = 0;
+    let lastTick = 0;
+    let lastActive = 0;
+    let lateFrames = { total: 0, count: 0 };
 
     const createBuffer = (data: Float32Array) => {
       const buffer = gl.createBuffer();
@@ -255,10 +271,23 @@ export function NanoSwarm({ season }: { season: Season }) {
     const setup = () => {
       program = createProgram(gl);
       uniforms.clear();
+      locations.clear();
       if (!program) return;
-      buffers = shapes.map(createBuffer);
+      buffers = [];
       seedBuffer = createBuffer(seeds);
       gl.enable(gl.BLEND);
+    };
+
+    /** Builds a shape the first time it is needed; only the GPU keeps it. */
+    const shapeBuffer = (shape: number) =>
+      (buffers[shape] ??= createBuffer(createNanoShape(shape, count)));
+
+    /** Gets the next shape ready between frames, before scrolling reaches it. */
+    const prepareNext = () => {
+      const next = [0, 1, 2, 3, 4].find((shape) => !buffers[shape]);
+      if (next === undefined || !program) return;
+      shapeBuffer(next);
+      prepareId = window.setTimeout(prepareNext, 400);
     };
 
     const uniform = (name: string) => {
@@ -268,6 +297,7 @@ export function NanoSwarm({ season }: { season: Season }) {
       return uniforms.get(name) ?? null;
     };
 
+    const locations = new Map<string, number>();
     const bind = (
       name: string,
       buffer: WebGLBuffer | null,
@@ -276,7 +306,11 @@ export function NanoSwarm({ season }: { season: Season }) {
       offset = 0,
     ) => {
       if (!program) return;
-      const location = gl.getAttribLocation(program, name);
+      let location = locations.get(name);
+      if (location === undefined) {
+        location = gl.getAttribLocation(program, name);
+        locations.set(name, location);
+      }
       gl.bindBuffer(gl.ARRAY_BUFFER, buffer);
       gl.enableVertexAttribArray(location);
       gl.vertexAttribPointer(location, size, gl.FLOAT, false, stride, offset);
@@ -284,7 +318,7 @@ export function NanoSwarm({ season }: { season: Season }) {
 
     /** Shape for a whole stage: 0, 1, 2, 3, 4, 1, 2, 3, 4, 1… */
     const stopIndex = (whole: number) =>
-      whole === 0 ? 0 : ((whole - 1) % (shapes.length - 1)) + 1;
+      whole === 0 ? 0 : ((whole - 1) % (SHAPE_COUNT - 1)) + 1;
 
     /** Fast scrolling pushes the particles along the structure harder. */
     const flowSpeed = () => 1 + energy * 7;
@@ -310,10 +344,12 @@ export function NanoSwarm({ season }: { season: Season }) {
       gl.blendFunc(gl.ONE, isDark ? gl.ONE : gl.ONE_MINUS_SRC_ALPHA);
       gl.useProgram(program);
       // Each particle is six floats: where it starts and the path it follows.
-      bind("from", buffers[fromIndex], 3, 24, 0);
-      bind("fromPath", buffers[fromIndex], 3, 24, 12);
-      bind("to", buffers[toIndex], 3, 24, 0);
-      bind("toPath", buffers[toIndex], 3, 24, 12);
+      const from = shapeBuffer(fromIndex);
+      const to = shapeBuffer(toIndex);
+      bind("from", from, 3, 24, 0);
+      bind("fromPath", from, 3, 24, 12);
+      bind("to", to, 3, 24, 0);
+      bind("toPath", to, 3, 24, 12);
       bind("seed", seedBuffer, 4);
       gl.uniform2f(uniform("screen"), width, height);
       gl.uniform2f(
@@ -338,18 +374,41 @@ export function NanoSwarm({ season }: { season: Season }) {
       const opacity = mix(a.opacity, b.opacity, eased);
       const passes = motionQuery.matches
         ? [{ delay: 0, opacity: 1 }]
-        : [...TRAILS, { delay: 0, opacity: 1 }];
+        : [...TRAILS.slice(0, quality.trails), { delay: 0, opacity: 1 }];
+      const drawn = Math.min(count, Math.round(fullCount * quality.particles));
       for (const pass of passes) {
         // Everything moves faster with energy, so the trails stretch out too.
         gl.uniform1f(uniform("time"), time - pass.delay);
         gl.uniform1f(uniform("flow"), flow - pass.delay * flowSpeed());
         gl.uniform1f(uniform("opacity"), opacity * pass.opacity);
-        gl.drawArrays(gl.POINTS, 0, count);
+        gl.drawArrays(gl.POINTS, 0, drawn);
       }
     };
 
-    // Browsers pause requestAnimationFrame in hidden tabs, so this idles there.
+    /** Drops to a lighter version when the device can't keep up. */
+    const watchSpeed = (gap: number) => {
+      // Calm frames are slow on purpose, long gaps are a hidden tab, and the
+      // loading page is always a bit slow.
+      if (!wasBusy || gap > 250 || assembled < 0.4) return;
+      lateFrames.total += gap;
+      lateFrames.count += 1;
+      if (lateFrames.count < 45) return;
+      const average = lateFrames.total / lateFrames.count;
+      lateFrames = { total: 0, count: 0 };
+      if (lowerQualityIfSlow(average)) {
+        quality = getQuality();
+        fitCanvas();
+      }
+    };
+
+    /** Returns whether the swarm needs full speed, or is just turning. */
     const frame = (now: number) => {
+      watchSpeed(now - (lastTick || now));
+      lastTick = now;
+      const isBusy = assembled < 1 || now - lastActive < 1200;
+      wasBusy = isBusy;
+      // The 4 ms of slack lets frames through on screens that don't divide evenly.
+      if (now - lastFrame < 1000 / MAX_FPS - 4) return isBusy;
       const dt = Math.min((now - (lastFrame || now)) / 1000, 0.05);
       lastFrame = now;
       time += dt;
@@ -359,6 +418,7 @@ export function NanoSwarm({ season }: { season: Season }) {
       const previous = stage;
       stage = Math.max(0, mix(stage, target, 1 - Math.exp(-dt * 4.5)));
       const speed = dt > 0 ? Math.abs(stage - previous) / dt : 0;
+      if (speed > 0.002) lastActive = now;
       energy = mix(energy, Math.min(speed * 0.8, 1), 1 - Math.exp(-dt * 5));
       flow += dt * flowSpeed();
       assembled = Math.min(assembled + dt / ASSEMBLE_SECONDS, 1);
@@ -367,13 +427,16 @@ export function NanoSwarm({ season }: { season: Season }) {
       pointer.y = mix(pointer.y, pointer.targetY, follow);
       pointer.pull = mix(pointer.pull, pointer.active ? 1 : 0, 1 - Math.exp(-dt * 6));
       ripple.age = Math.min(ripple.age + dt, RIPPLE_SECONDS);
-      draw();
-      rafId = window.requestAnimationFrame(frame);
+      // Nothing shows behind the page loader, so don't draw there.
+      if (assembled > 0) draw();
+      return isBusy;
     };
 
     const start = () => {
-      window.cancelAnimationFrame(rafId);
+      stopFrames();
+      stopFrames = () => {};
       lastFrame = 0;
+      lastTick = 0;
       if (motionQuery.matches) {
         // Reduced motion: one still shape that doesn't travel or react.
         stage = firstStopRef.current;
@@ -383,20 +446,24 @@ export function NanoSwarm({ season }: { season: Season }) {
         ripple.age = RIPPLE_SECONDS;
         draw();
       } else {
-        rafId = window.requestAnimationFrame(frame);
+        stopFrames = onFrame(frame);
       }
     };
 
-    const resize = () => {
+    const fitCanvas = () => {
       width = canvas.clientWidth;
       height = canvas.clientHeight;
-      ratio = Math.min(window.devicePixelRatio || 1, 2);
+      ratio = Math.min(window.devicePixelRatio || 1, quality.pixelRatio);
       canvas.width = Math.round(width * ratio);
       canvas.height = Math.round(height * ratio);
+    };
+    const resize = () => {
+      fitCanvas();
       start();
     };
 
     const handleMove = (event: PointerEvent) => {
+      lastActive = performance.now();
       pointer.targetX = event.clientX;
       pointer.targetY = event.clientY;
       if (!pointer.active && pointer.pull < 0.05) {
@@ -420,7 +487,7 @@ export function NanoSwarm({ season }: { season: Season }) {
     };
     const handleLost = (event: Event) => {
       event.preventDefault();
-      window.cancelAnimationFrame(rafId);
+      stopFrames();
       program = null;
     };
     const handleRestored = () => {
@@ -429,6 +496,7 @@ export function NanoSwarm({ season }: { season: Season }) {
     };
 
     setup();
+    prepareId = window.setTimeout(prepareNext, 2500);
     redrawRef.current = () => {
       if (motionQuery.matches) start();
     };
@@ -445,7 +513,8 @@ export function NanoSwarm({ season }: { season: Season }) {
     canvas.addEventListener("webglcontextrestored", handleRestored);
 
     return () => {
-      window.cancelAnimationFrame(rafId);
+      stopFrames();
+      window.clearTimeout(prepareId);
       redrawRef.current = null;
       resizeObserver.disconnect();
       window.removeEventListener("pointermove", handleMove);
@@ -456,7 +525,7 @@ export function NanoSwarm({ season }: { season: Season }) {
       motionQuery.removeEventListener("change", start);
       canvas.removeEventListener("webglcontextlost", handleLost);
       canvas.removeEventListener("webglcontextrestored", handleRestored);
-      for (const buffer of [...buffers, seedBuffer]) gl.deleteBuffer(buffer);
+      for (const buffer of [...buffers, seedBuffer]) gl.deleteBuffer(buffer ?? null);
       gl.deleteProgram(program);
     };
   }, []);

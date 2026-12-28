@@ -162,6 +162,13 @@
 @layer base {
   html {
     scroll-behavior: smooth;
+    /* Keeps headings clear of the floating menu when jumping to them */
+    scroll-padding-top: 5.5rem;
+  }
+  @media (prefers-reduced-motion: reduce) {
+    html {
+      scroll-behavior: auto;
+    }
   }
   * {
     @apply border-border outline-ring/50;
@@ -248,7 +255,18 @@
   animation: ambient-drift 14s ease-in-out infinite;
 }
 
+@keyframes scroll-hint {
+  50% {
+    transform: translateY(8px);
+  }
+}
+
+@utility animate-scroll-hint {
+  animation: scroll-hint 1.6s ease-in-out infinite;
+}
+
 @media (prefers-reduced-motion: reduce) {
+  .animate-scroll-hint,
   .animate-ambient-float,
   .animate-ambient-drift {
     animation: none;
@@ -333,6 +351,36 @@
   outline-offset: 2px;
 }
 
+/* Blurring is the costliest part of glass: use less on phones, and none on
+   devices that can't keep up (set by lib/effects-quality.ts). */
+@media (max-width: 767px) {
+  :is([class*="bg-card/"], .glass, .glass-frosted, :is(a, button)[class*="bg-background/"]) {
+    backdrop-filter: blur(10px) saturate(160%);
+  }
+}
+
+[data-effects] {
+  --glass-tint: rgb(255 255 255 / 0.86);
+  --glass-tint-hover: rgb(255 255 255 / 0.94);
+}
+
+.dark[data-effects] {
+  --glass-tint: rgb(17 20 31 / 0.88);
+  --glass-tint-hover: rgb(28 33 49 / 0.92);
+}
+
+[data-effects] * {
+  backdrop-filter: none !important;
+}
+
+[data-effects] :is(.animate-ambient-float, .animate-ambient-drift) {
+  animation: none;
+}
+
+[data-effects="off"] canvas {
+  display: none;
+}
+
 /* Solid buttons: the same thin glass, tinted with the main colour */
 :is(a, button).bg-primary {
   background-color: color-mix(in srgb, var(--primary) 84%, transparent);
@@ -354,50 +402,17 @@
   box-shadow: var(--glass-rim);
 }
 
-/* Page loader: a clear glass logo and a slim glass progress line. --main and
-   --accent-glow are the season's colours (components/ui/page-loader.tsx). */
-.loader-glass {
-  filter: url(#loader-glass);
+/* Page loader: --main is the season's colour (components/ui/page-loader.tsx) */
+.loader-mark {
+  color: var(--main, currentColor);
 }
 
-.loader-glass > div {
-  width: 100%;
-  height: 100%;
-  background: linear-gradient(
-    115deg,
-    color-mix(in srgb, var(--main, #38bdf8) 62%, transparent),
-    color-mix(in srgb, var(--accent-glow, #818cf8) 38%, transparent) 55%,
-    color-mix(in srgb, var(--accent-glow, #818cf8) 62%, transparent)
+.loader-glow {
+  background: radial-gradient(
+    closest-side,
+    color-mix(in srgb, var(--main, transparent) 13%, transparent),
+    transparent
   );
-  mask: var(--logo) center / 100% 100% no-repeat;
-}
-
-.loader-line {
-  display: block;
-  width: 10rem;
-  height: 6px;
-  overflow: hidden;
-  border-radius: 999px;
-  background-color: var(--glass-tint);
-  box-shadow:
-    inset 0 0 0 1px var(--glass-border),
-    inset 0 1px 0 0 var(--glass-sheen);
-}
-
-@keyframes loader-fill {
-  from {
-    transform: translateX(-100%);
-  }
-}
-
-.loader-fill {
-  display: block;
-  height: 100%;
-  border-radius: 999px;
-  background: linear-gradient(90deg, var(--main, #38bdf8), var(--accent-glow, #818cf8));
-  box-shadow: inset 0 1px 0 0 rgb(255 255 255 / 0.45);
-  opacity: 0.85;
-  animation: loader-fill 1.4s cubic-bezier(0.4, 0, 0.2, 1) both;
 }
 
 /* Particles inside the hovered card or button (components/ui/nano-hover.tsx):
@@ -417,22 +432,12 @@
 }
 
 /* ── Seasonal Winter / Christmas Snowfield & Crystalline Ice Frost ── */
-@keyframes winter-snow-fall {
-  0% {
-    background-position: 0 0, 40px 60px, 130px 270px;
-  }
-  100% {
-    background-position: 0 520px, 40px 420px, 130px 620px;
-  }
-}
-
 .winter-bg-snow {
   background-image:
     radial-gradient(2px 2px at 24px 36px, rgb(148 188 228 / 0.45) 50%, transparent 100%),
     radial-gradient(1.5px 1.5px at 96px 120px, rgb(148 188 228 / 0.35) 50%, transparent 100%),
     radial-gradient(2.5px 2.5px at 180px 72px, rgb(186 218 250 / 0.4) 50%, transparent 100%);
   background-size: 240px 260px, 180px 180px, 320px 350px;
-  animation: winter-snow-fall 28s linear infinite;
 }
 
 .dark .winter-bg-snow {
@@ -515,22 +520,12 @@
 }
 
 /* ── Seasonal New Year Champagne-Gold Frosted Glass, Stardust & 4-Corner Sparkles ── */
-@keyframes new-year-dust-rise {
-  0% {
-    background-position: 0 520px, 40px 420px, 130px 620px;
-  }
-  100% {
-    background-position: 0 0, 40px 60px, 130px 270px;
-  }
-}
-
 .new-year-bg-dust {
   background-image:
     radial-gradient(2px 2px at 28px 40px, rgb(139 92 246 / 0.4) 50%, transparent 100%),
     radial-gradient(1.5px 1.5px at 110px 130px, rgb(99 102 241 / 0.34) 50%, transparent 100%),
     radial-gradient(2.5px 2.5px at 190px 80px, rgb(167 139 250 / 0.36) 50%, transparent 100%);
   background-size: 240px 260px, 180px 180px, 320px 350px;
-  animation: new-year-dust-rise 30s linear infinite;
 }
 
 .dark .new-year-bg-dust {
@@ -621,7 +616,6 @@
     radial-gradient(1.5px 1.5px at 104px 124px, rgb(225 82 76 / 0.32) 50%, transparent 100%),
     radial-gradient(2.5px 2.5px at 186px 76px, rgb(245 180 62 / 0.36) 50%, transparent 100%);
   background-size: 240px 260px, 180px 180px, 320px 350px;
-  animation: new-year-dust-rise 32s linear infinite;
 }
 
 .dark .avurudu-bg-dust {
@@ -712,7 +706,6 @@
     radial-gradient(1.5px 1.5px at 112px 128px, rgb(253 236 168 / 0.35) 50%, transparent 100%),
     radial-gradient(2.5px 2.5px at 194px 74px, rgb(248 220 132 / 0.34) 50%, transparent 100%);
   background-size: 240px 260px, 180px 180px, 320px 350px;
-  animation: new-year-dust-rise 34s linear infinite;
 }
 
 .vesak-page-glow {
@@ -763,7 +756,6 @@
     radial-gradient(1.5px 1.5px at 108px 124px, rgb(251 113 133 / 0.34) 50%, transparent 100%),
     radial-gradient(2.5px 2.5px at 192px 80px, rgb(244 114 182 / 0.34) 50%, transparent 100%);
   background-size: 240px 260px, 180px 180px, 320px 350px;
-  animation: new-year-dust-rise 28s linear infinite;
 }
 
 .deepavali-page-glow {
@@ -814,7 +806,6 @@
     radial-gradient(1.5px 1.5px at 108px 124px, rgb(167 243 208 / 0.34) 50%, transparent 100%),
     radial-gradient(2.5px 2.5px at 192px 80px, rgb(45 212 191 / 0.32) 50%, transparent 100%);
   background-size: 240px 260px, 180px 180px, 320px 350px;
-  animation: new-year-dust-rise 30s linear infinite;
 }
 
 .eid-page-glow {
@@ -898,15 +889,4 @@
 .dark[data-season="independence"] :is([class*="bg-card/"][class*="rounded-2xl"], [class*="bg-card/"][class*="rounded-xl"])::after {
   opacity: 0.4;
   mix-blend-mode: screen;
-}
-
-@media (prefers-reduced-motion: reduce) {
-  .winter-bg-snow,
-  .new-year-bg-dust,
-  .avurudu-bg-dust,
-  .vesak-bg-dust,
-  .deepavali-bg-dust,
-  .eid-bg-dust {
-    animation: none;
-  }
 }

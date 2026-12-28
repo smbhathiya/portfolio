@@ -3,12 +3,7 @@
 import { useRef } from "react";
 import { IconSchool, IconBriefcase } from "@tabler/icons-react";
 import { workExperience, education } from "@/data/aboutData";
-import { useGSAP } from "@gsap/react";
-import gsap from "gsap";
-import { prefersReducedMotion } from "@/lib/utils";
-import { ScrollTrigger } from "gsap/ScrollTrigger";
-
-gsap.registerPlugin(useGSAP, ScrollTrigger);
+import { useRevealOnView } from "@/lib/reveal";
 
 interface JourneyEntry {
   title: string;
@@ -29,48 +24,7 @@ const focusAreas = [
 export function AboutSection() {
   const sectionRef = useRef<HTMLElement>(null);
 
-  useGSAP(
-    () => {
-      if (prefersReducedMotion()) return;
-
-      gsap.set(".about-header", { opacity: 0, y: 20, filter: "blur(10px)" });
-      gsap.set(".about-row", { opacity: 0, y: 18, filter: "blur(10px)" });
-
-      ScrollTrigger.create({
-        trigger: ".about-header",
-        start: "top 84%",
-        onEnter: () => {
-          gsap.to(".about-header", {
-            opacity: 1,
-            y: 0,
-            filter: "blur(0px)",
-            clearProps: "filter",
-            duration: 0.8,
-            ease: "power3.out",
-          });
-        },
-      });
-
-      document.querySelectorAll(".about-row").forEach((el, i) => {
-        ScrollTrigger.create({
-          trigger: el,
-          start: "top 90%",
-          onEnter: () => {
-            gsap.to(el, {
-              opacity: 1,
-              y: 0,
-              filter: "blur(0px)",
-              clearProps: "filter",
-              duration: 0.8,
-              delay: (i % 3) * 0.06,
-              ease: "power3.out",
-            });
-          },
-        });
-      });
-    },
-    { scope: sectionRef },
-  );
+  useRevealOnView(sectionRef, ".about-header, .about-row");
 
   return (
     <section

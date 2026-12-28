@@ -2,10 +2,7 @@
 
 import { useRef } from "react";
 import Link from "next/link";
-import { useGSAP } from "@gsap/react";
-import gsap from "gsap";
-import { prefersReducedMotion } from "@/lib/utils";
-import { ScrollTrigger } from "gsap/ScrollTrigger";
+import { useRevealOnView } from "@/lib/reveal";
 import {
   IconAppWindow,
   IconBuildingSkyscraper,
@@ -14,8 +11,6 @@ import {
   IconArrowUpRight,
 } from "@tabler/icons-react";
 import { servicesData } from "@/data/services";
-
-gsap.registerPlugin(useGSAP, ScrollTrigger);
 
 const serviceIcons = [
   IconAppWindow,
@@ -27,46 +22,7 @@ const serviceIcons = [
 export function ServicesSection() {
   const sectionRef = useRef<HTMLElement>(null);
 
-  useGSAP(
-    () => {
-      if (prefersReducedMotion()) return;
-
-      gsap.set(".services-header", { opacity: 0, y: 20, filter: "blur(10px)" });
-      gsap.set(".service-card", { opacity: 0, y: 22, filter: "blur(10px)" });
-
-      ScrollTrigger.create({
-        trigger: ".services-header",
-        start: "top 84%",
-        onEnter: () => {
-          gsap.to(".services-header", {
-            opacity: 1,
-            y: 0,
-            filter: "blur(0px)",
-            clearProps: "filter",
-            duration: 0.8,
-            ease: "power3.out",
-          });
-        },
-      });
-
-      ScrollTrigger.create({
-        trigger: ".services-grid",
-        start: "top 84%",
-        onEnter: () => {
-          gsap.to(".service-card", {
-            opacity: 1,
-            y: 0,
-            filter: "blur(0px)",
-            clearProps: "filter",
-            duration: 0.8,
-            stagger: 0.08,
-            ease: "power3.out",
-          });
-        },
-      });
-    },
-    { scope: sectionRef },
-  );
+  useRevealOnView(sectionRef, ".services-header, .service-card");
 
   return (
     <section

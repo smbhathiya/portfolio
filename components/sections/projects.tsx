@@ -2,15 +2,10 @@
 
 import { useRef } from "react";
 import Link from "next/link";
-import { useGSAP } from "@gsap/react";
-import gsap from "gsap";
-import { prefersReducedMotion } from "@/lib/utils";
-import { ScrollTrigger } from "gsap/ScrollTrigger";
+import { useRevealOnView } from "@/lib/reveal";
 import { getPublicProjects } from "@/data/projects";
 import { ProjectCard } from "@/components/projects/project-card";
 import { IconArrowUpRight } from "@tabler/icons-react";
-
-gsap.registerPlugin(useGSAP, ScrollTrigger);
 
 const TEASER_COUNT = 3;
 
@@ -19,48 +14,7 @@ export function ProjectsSection() {
 
   const featuredProjects = getPublicProjects().slice(0, TEASER_COUNT);
 
-  useGSAP(
-    () => {
-      if (prefersReducedMotion()) return;
-
-      gsap.set(".projects-header", { opacity: 0, y: 20, filter: "blur(10px)" });
-      gsap.set(".project-card", { opacity: 0, y: 26, filter: "blur(10px)" });
-
-      ScrollTrigger.create({
-        trigger: ".projects-header",
-        start: "top 84%",
-        onEnter: () => {
-          gsap.to(".projects-header", {
-            opacity: 1,
-            y: 0,
-            filter: "blur(0px)",
-            clearProps: "filter",
-            duration: 0.8,
-            ease: "power3.out",
-          });
-        },
-      });
-
-      document.querySelectorAll(".project-card").forEach((el, i) => {
-        ScrollTrigger.create({
-          trigger: el,
-          start: "top 88%",
-          onEnter: () => {
-            gsap.to(el, {
-              opacity: 1,
-              y: 0,
-              filter: "blur(0px)",
-              clearProps: "filter",
-              duration: 0.8,
-              delay: (i % 3) * 0.08,
-              ease: "power3.out",
-            });
-          },
-        });
-      });
-    },
-    { scope: sectionRef },
-  );
+  useRevealOnView(sectionRef, ".projects-header, .project-card");
 
   return (
     <section

@@ -199,8 +199,10 @@ function trace(steps: number, at: (t: number) => Point): Edge[] {
 const pick = (edges: Edge[], index: number) =>
   edges[Math.floor(seeded(index, 8) * edges.length)];
 
-/** In travel order: buckyball, nanotube, helix, graphene sheet, coil. */
-export function createNanoShapes(count: number): Float32Array[] {
+let builders: ((index: number) => Particle)[] | null = null;
+
+function getBuilders() {
+  if (builders) return builders;
   const bucky = buckyballEdges();
   const tube = nanotubeEdges();
   const sheet = sheetEdges();
@@ -212,8 +214,7 @@ export function createNanoShapes(count: number): Float32Array[] {
     trace(44, (t) => helixAt(t, strand)),
   );
   const coil = trace(72, coilAt);
-
-  const builders: ((index: number) => Particle)[] = [
+  builders = [
     (i) =>
       i % 6 === 0
         ? flowing(pick(orbits, i), i, 0.03)
@@ -226,14 +227,23 @@ export function createNanoShapes(count: number): Float32Array[] {
     (i) => onBonds(sheet, i, 0.4, 0.035),
     (i) => flowing(pick(coil, i), i, 0.2),
   ];
+  return builders;
+}
 
-  return builders.map((build) => {
-    const particles = new Float32Array(count * 6);
-    for (let i = 0; i < count; i++) {
-      const { start, path } = build(i);
-      particles.set(start, i * 6);
-      particles.set(path, i * 6 + 3);
-    }
-    return particles;
-  });
+export const SHAPE_COUNT = 5;
+
+/**
+ * One shape: 0 molecule with orbits, 1 nanotube, 2 DNA helix, 3 graphene sheet,
+ * 4 energy coil. Any first part of the particles is an even sample of the shape,
+ * so weaker devices can draw fewer.
+ */
+export function createNanoShape(shape: number, count: number): Float32Array {
+  const build = getBuilders()[shape];
+  const particles = new Float32Array(count * 6);
+  for (let i = 0; i < count; i++) {
+    const { start, path } = build(i);
+    particles.set(start, i * 6);
+    particles.set(path, i * 6 + 3);
+  }
+  return particles;
 }

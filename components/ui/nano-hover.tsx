@@ -3,6 +3,7 @@
 import { useTheme } from "next-themes";
 import { useEffect, useRef } from "react";
 import { useSeasonal } from "@/components/ui/seasonal-snow";
+import { getQuality } from "@/lib/effects-quality";
 import { getSeasonColors, type SeasonColors } from "@/lib/season-colors";
 
 /** Cards, buttons and menu links whose edge comes alive on hover. */
@@ -24,34 +25,34 @@ interface Particle {
   color: string;
 }
 
-/** Point on a rounded rectangle, `place` (0 to 1) of the way around it. */
-function edgePoint(place: number, w: number, h: number, r: number) {
-  const across = w - 2 * r;
-  const down = h - 2 * r;
-  const corner = (Math.PI * r) / 2;
-  let along = (place % 1) * 2 * (across + down + 2 * corner);
-  // Each side runs straight, then turns its corner: top, right, bottom, left.
-  const sides = [
-    { length: across, x: r, y: 0, dx: 1, dy: 0, cx: w - r, cy: r },
-    { length: down, x: w, y: r, dx: 0, dy: 1, cx: w - r, cy: h - r },
-    { length: across, x: w - r, y: h, dx: -1, dy: 0, cx: r, cy: h - r },
-    { length: down, x: 0, y: h - r, dx: 0, dy: -1, cx: r, cy: r },
-  ];
-  for (const [i, side] of sides.entries()) {
-    if (along <= side.length) {
-      return { x: side.x + side.dx * along, y: side.y + side.dy * along };
+/**
+ * Points every half pixel around a rounded rectangle, worked out once: x, y, and
+ * the direction pointing inwards.
+ */
+function traceEdge(w: number, h: number, r: number): Float32Array {
+  const points: number[] = [];
+  const line = (x: number, y: number, dx: number, dy: number, length: number) => {
+    for (let at = 0; at < length; at += 0.5) {
+      points.push(x + dx * at, y + dy * at, -dy, dx);
     }
-    along -= side.length;
-    if (along <= corner) {
-      const angle = ((i - 1) * Math.PI) / 2 + along / Math.max(r, 0.01);
-      return {
-        x: side.cx + Math.cos(angle) * r,
-        y: side.cy + Math.sin(angle) * r,
-      };
+  };
+  const bend = (x: number, y: number, from: number) => {
+    const length = (Math.PI * r) / 2;
+    for (let at = 0; at < length; at += 0.5) {
+      const angle = from + at / r;
+      const [cos, sin] = [Math.cos(angle), Math.sin(angle)];
+      points.push(x + cos * r, y + sin * r, -cos, -sin);
     }
-    along -= corner;
-  }
-  return { x: r, y: 0 };
+  };
+  line(r, 0, 1, 0, w - 2 * r);
+  bend(w - r, r, -Math.PI / 2);
+  line(w, r, 0, 1, h - 2 * r);
+  bend(w - r, h - r, 0);
+  line(w - r, h, -1, 0, w - 2 * r);
+  bend(r, h - r, Math.PI / 2);
+  line(0, h - r, 0, -1, h - 2 * r);
+  bend(r, r, Math.PI);
+  return new Float32Array(points);
 }
 
 /** Starts particles inside one element; they fade out after `leave`. */
@@ -66,7 +67,7 @@ function startParticles(host: HTMLElement, colors: SeasonColors) {
 
   const width = host.clientWidth;
   const height = host.clientHeight;
-  const ratio = Math.min(window.devicePixelRatio || 1, 2);
+  const ratio = Math.min(window.devicePixelRatio || 1, getQuality().pixelRatio);
   canvas.width = Math.round(width * ratio);
   canvas.height = Math.round(height * ratio);
   // Menu links have no corners of their own, but their highlight is a pill.
@@ -78,6 +79,8 @@ function startParticles(host: HTMLElement, colors: SeasonColors) {
   host.prepend(canvas);
 
   const around = 2 * (width + height);
+  const edge = traceEdge(width, height, corner);
+  const steps = edge.length / 4;
   const particles = Array.from(
     { length: Math.round(Math.min(110, 14 + around / 16)) },
     (): Particle => ({
@@ -109,27 +112,23 @@ function startParticles(host: HTMLElement, colors: SeasonColors) {
     ctx.clearRect(0, 0, width, height);
     ctx.lineCap = "round";
     for (const { place, pace, inset, size, color } of particles) {
-      const at = (along: number) => {
-        const point = edgePoint(
-          along,
-          width - inset * 2,
-          height - inset * 2,
-          Math.max(corner - inset, 0),
-        );
-        return { x: point.x + inset, y: point.y + inset };
-      };
-      const head = at(place + pace * time);
+      const head = (Math.floor((place + pace * time) * steps) % steps) * 4;
+      const tail = (Math.floor((place + pace * (time - 0.06)) * steps) % steps) * 4;
+      const x = edge[head] + edge[head + 2] * inset;
+      const y = edge[head + 1] + edge[head + 3] * inset;
       // Particles near the mouse shine; the far side of the edge stays quiet.
-      const away = Math.hypot(head.x - mouse.x, head.y - mouse.y);
+      const away = Math.hypot(x - mouse.x, y - mouse.y);
       const near = Math.exp(-((away / 170) ** 2));
       ctx.globalAlpha = strength * (0.22 + near * 0.78);
       ctx.strokeStyle = color;
       ctx.lineWidth = size * (1 + near * 0.4);
       // Drawn as a short streak, so each particle leaves a trail.
-      const tail = at(place + pace * (time - 0.06));
       ctx.beginPath();
-      ctx.moveTo(head.x, head.y);
-      ctx.lineTo(tail.x + 0.01, tail.y);
+      ctx.moveTo(x, y);
+      ctx.lineTo(
+        edge[tail] + edge[tail + 2] * inset + 0.01,
+        edge[tail + 1] + edge[tail + 3] * inset,
+      );
       ctx.stroke();
     }
     window.requestAnimationFrame(frame);
@@ -191,7 +190,7 @@ export function NanoHover() {
           : null;
       if (next !== (current?.host ?? null)) {
         leave();
-        if (next) current = startParticles(next, colorsFor(next));
+        if (next && getQuality().particles > 0) current = startParticles(next, colorsFor(next));
       }
       current?.follow(event.clientX, event.clientY);
     };

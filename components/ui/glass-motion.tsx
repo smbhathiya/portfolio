@@ -2,6 +2,7 @@
 
 import { usePathname } from "next/navigation";
 import { useEffect, useLayoutEffect, useRef } from "react";
+import { revealOnView } from "@/lib/reveal";
 
 /** Surfaces that carry the liquid glass style in globals.css. */
 const GLASS =
@@ -14,7 +15,7 @@ const REVEALS = 'h1, h2, article, [class*="bg-card/"][class*="rounded-"]';
  * Site-wide glass and motion behaviour:
  * - a soft light follows the pointer across whichever glass surface it is over
  * - content on inner pages comes into focus on scroll (the home and contact
- *   sections animate themselves with GSAP)
+ *   sections pick their own parts)
  */
 export function GlassMotion() {
   const pathname = usePathname();
@@ -43,60 +44,18 @@ export function GlassMotion() {
   useLayoutEffect(() => {
     const firstPage = isFirstPage.current;
     isFirstPage.current = false;
-    if (
-      pathname === "/" ||
-      pathname === "/contact" ||
-      window.matchMedia("(prefers-reduced-motion: reduce)").matches
-    ) {
-      return;
-    }
+    if (pathname === "/" || pathname === "/contact") return;
 
     const main = document.querySelector("main");
     if (!main) return;
-    // Paused animations hide each block without touching its HTML, which React
-    // may still be hydrating.
-    const waiting = new Map<Element, Animation>();
-    for (const element of main.querySelectorAll(REVEALS)) {
+    const blocks = [...main.querySelectorAll(REVEALS)].filter((element) => {
       // Animate the outermost block only, not every card inside a card.
-      if (element.parentElement?.closest(REVEALS)) continue;
+      if (element.parentElement?.closest(REVEALS)) return false;
       // On a direct visit the server-rendered top of the page is already showing.
       const onScreen = element.getBoundingClientRect().top < window.innerHeight;
-      if (firstPage && onScreen) continue;
-      const animation = element.animate(
-        [
-          { opacity: 0, translate: "0 32px", scale: 0.97, filter: "blur(10px)" },
-          { opacity: 1, translate: "0 0", scale: 1, filter: "blur(0px)" },
-        ],
-        {
-          duration: 800,
-          easing: "cubic-bezier(0.22, 1, 0.36, 1)",
-          fill: "backwards",
-        },
-      );
-      animation.pause();
-      waiting.set(element, animation);
-    }
-
-    const observer = new IntersectionObserver(
-      (entries) => {
-        entries
-          .filter((entry) => entry.isIntersecting)
-          .forEach(({ target }, order) => {
-            observer.unobserve(target);
-            const animation = waiting.get(target);
-            animation?.effect?.updateTiming({ delay: Math.min(order, 6) * 70 });
-            animation?.play();
-            waiting.delete(target);
-          });
-      },
-      { rootMargin: "0px 0px -6% 0px" },
-    );
-    waiting.forEach((_, element) => observer.observe(element));
-
-    return () => {
-      observer.disconnect();
-      waiting.forEach((animation) => animation.cancel());
-    };
+      return !(firstPage && onScreen);
+    });
+    return revealOnView(blocks);
   }, [pathname]);
 
   return null;

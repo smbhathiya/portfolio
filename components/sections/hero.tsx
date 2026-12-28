@@ -362,11 +362,7 @@ export function HeroSection({ publicRepoCount }: { publicRepoCount: number }) {
           Scroll
         </span>
         <div className="w-4 h-7 border border-border rounded-full flex justify-center p-1">
-          <motion.div
-            animate={{ y: [0, 8, 0] }}
-            transition={{ duration: 1.6, repeat: Infinity, ease: "easeInOut" }}
-            className="w-1 h-1.5 bg-foreground/60 rounded-full"
-          />
+          <div className="animate-scroll-hint w-1 h-1.5 bg-foreground/60 rounded-full" />
         </div>
       </motion.div>
     </section>

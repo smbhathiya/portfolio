@@ -1,182 +1,165 @@
 "use client";
 
-import Image from "next/image";
 import { useTheme } from "next-themes";
-import { useEffect, useRef, useState, type CSSProperties } from "react";
+import { useEffect, useRef, useState, type RefObject } from "react";
 import { motion, AnimatePresence } from "framer-motion";
 import { useSeasonal } from "@/components/ui/seasonal-snow";
+import { getQuality } from "@/lib/effects-quality";
 import { getSeasonColors } from "@/lib/season-colors";
-import logoImg from "@/public/logo.png";
 
-/** The nano swarm waits this long too, so it assembles as the logo scatters. */
+/** The nano swarm waits this long too, so it assembles as the text scatters. */
 export const LOADER_MS = 1500;
 
-const GATHER_MS = 950;
+/** Time between lines, and how long a line's particles take to form it. */
+const LINE_MS = 105;
+const FORM_MS = 460;
 const SCATTER_MS = 500;
-const LOGO_WIDTH = 220;
-const LOGO_HEIGHT = Math.round((LOGO_WIDTH * logoImg.height) / logoImg.width);
-/** Pixels between neighbouring particles in the logo. */
-const GAP = 2.5;
+
+const BOOT_LINES = [
+  { prefix: "$", text: "bhathiya --init" },
+  { prefix: "›", text: "resolving host bhathiya.dev" },
+  { prefix: "✓", text: "secure connection established" },
+  { prefix: "✓", text: "syncing profile & timeline" },
+  { prefix: "✓", text: "indexing featured projects" },
+  { prefix: "✓", text: "hydrating ui & motion engine" },
+  { prefix: "✓", text: "applying theme preferences" },
+  { prefix: "✓", text: "ready — welcome" },
+];
 
 interface Speck {
-  /** Its place in the logo, from the centre. */
+  line: number;
   x: number;
   y: number;
-  /** Where it flies in from, as a fraction of the screen from the centre. */
+  /** Where it flies in from, relative to its place in the text. */
   fromX: number;
   fromY: number;
-  curl: number;
   delay: number;
   size: number;
-  color: string;
+  isAccent: boolean;
 }
 
-/** Turns the logo's solid pixels into particles, blended from main to accent. */
-function createSpecks(
-  logo: HTMLImageElement,
-  main: string,
-  accent: string,
-): Speck[] {
+/** Turns the text on screen into particles that sit exactly on its letters. */
+function createSpecks(lines: HTMLElement[], gap: number): Speck[] {
   const sampler = document.createElement("canvas");
-  sampler.width = LOGO_WIDTH;
-  sampler.height = LOGO_HEIGHT;
   const ctx = sampler.getContext("2d", { willReadFrequently: true });
   if (!ctx) return [];
-  ctx.drawImage(logo, 0, 0, LOGO_WIDTH, LOGO_HEIGHT);
-  const { data } = ctx.getImageData(0, 0, LOGO_WIDTH, LOGO_HEIGHT);
   const specks: Speck[] = [];
-  for (let y = 0; y < LOGO_HEIGHT; y += GAP) {
-    for (let x = 0; x < LOGO_WIDTH; x += GAP) {
-      const pixel = Math.floor(y) * LOGO_WIDTH + Math.floor(x);
-      if (data[pixel * 4 + 3] < 128) continue;
-      const blend = Math.round((x / LOGO_WIDTH) * 100);
-      specks.push({
-        x: x - LOGO_WIDTH / 2,
-        y: y - LOGO_HEIGHT / 2,
-        fromX: Math.random() - 0.5,
-        fromY: Math.random() - 0.5,
-        curl: (Math.random() - 0.5) * 160,
-        delay: (x / LOGO_WIDTH) * 0.25 + Math.random() * 0.2,
-        size: 1 + Math.random() * 0.9,
-        color: `color-mix(in srgb, ${accent} ${blend}%, ${main})`,
-      });
+  lines.forEach((element, line) => {
+    const box = element.getBoundingClientRect();
+    const width = (sampler.width = Math.ceil(box.width));
+    const height = (sampler.height = Math.ceil(box.height));
+    if (!width || !height) return;
+    const style = getComputedStyle(element);
+    ctx.font = `${style.fontWeight} ${style.fontSize} ${style.fontFamily}`;
+    ctx.textBaseline = "middle";
+    for (const part of element.querySelectorAll("[data-text]")) {
+      const place = part.getBoundingClientRect();
+      ctx.fillText(part.textContent ?? "", place.left - box.left, height / 2);
     }
-  }
-  return specks;
+    const { data } = ctx.getImageData(0, 0, width, height);
+    for (let y = 0; y < height; y += gap) {
+      for (let x = 0; x < width; x += gap) {
+        const pixel = Math.floor(y) * width + Math.floor(x);
+        if (data[pixel * 4 + 3] < 90) continue;
+        const angle = Math.random() * Math.PI * 2;
+        const reach = 40 + Math.random() ** 2 * 260;
+        specks.push({
+          line,
+          x: box.left + x,
+          y: box.top + y,
+          fromX: Math.cos(angle) * reach,
+          fromY: Math.sin(angle) * reach,
+          // Letters form from left to right, as if typed.
+          delay: (x / width) * 0.35 + Math.random() * 0.1,
+          size: 0.9 + Math.random() * 0.8,
+          isAccent: Math.random() < 0.4,
+        });
+      }
+    }
+  });
+  // Grouped by colour, because switching colours is slow on a canvas.
+  return specks.sort((a, b) => Number(a.isAccent) - Number(b.isAccent));
 }
 
-function ParticleLogo({
+const clamp = (value: number) => Math.min(Math.max(value, 0), 1);
+
+/** Particles that gather into each terminal line, then blow away at the end. */
+function LineParticles({
+  linesRef,
   colors: [main, accent],
 }: {
+  linesRef: RefObject<HTMLDivElement | null>;
   colors: [string, string];
 }) {
   const canvasRef = useRef<HTMLCanvasElement>(null);
-  const glassRef = useRef<HTMLDivElement>(null);
-  const mountedRef = useRef(0);
+  const beganRef = useRef(0);
 
   useEffect(() => {
     const canvas = canvasRef.current;
     const ctx = canvas?.getContext("2d");
-    if (!canvas || !ctx) return;
-    const ratio = Math.min(window.devicePixelRatio || 1, 2);
+    const list = linesRef.current;
+    if (!canvas || !ctx || !list) return;
+    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+    const quality = getQuality();
+    const ratio = Math.min(window.devicePixelRatio || 1, quality.pixelRatio);
     const width = window.innerWidth;
     const height = window.innerHeight;
     canvas.width = width * ratio;
     canvas.height = height * ratio;
-    mountedRef.current ||= performance.now();
+    beganRef.current ||= performance.now();
 
+    const lines = [...list.children] as HTMLElement[];
+    // Without effects the lines simply appear one after the other.
+    const specks =
+      quality.particles === 0
+        ? []
+        : createSpecks(lines, quality.trails > 1 ? 1.4 : 2);
     let rafId = 0;
-    let specks: Speck[] = [];
-    let began = 0;
-
-    const drawSpeck = (speck: Speck, gathered: number, scatter: number) => {
-      const t = Math.min(Math.max((gathered - speck.delay) / 0.55, 0), 1);
-      const away = (1 - t) ** 3;
-      const bend = Math.sin(away * Math.PI) * speck.curl;
-      const push = 1 + scatter * scatter * (2 + speck.delay * 10);
-      const x = speck.x * push + speck.fromX * width * away + bend;
-      const y = speck.y * push + speck.fromY * height * away - bend * 0.6;
-      ctx.fillRect(x, y, speck.size, speck.size);
-      return t;
-    };
 
     const frame = (now: number) => {
-      began ||= now;
-      const gathered = (now - began) / GATHER_MS;
-      const leaving = now - mountedRef.current - LOADER_MS;
-      const scatter = Math.max(0, leaving / SCATTER_MS);
-      // The particles melt into clear glass, which breaks up again at the end.
-      const set = Math.min(Math.max((gathered - 0.72) / 0.3, 0), 1);
-      const glass = set * Math.max(0, 1 - scatter * 3);
-      if (glassRef.current) {
-        glassRef.current.style.opacity = String(glass);
-      }
-      ctx.setTransform(ratio, 0, 0, ratio, canvas.width / 2, canvas.height / 2);
-      ctx.clearRect(-width / 2, -height / 2, width, height);
+      const elapsed = now - beganRef.current;
+      const scatter = clamp((elapsed - LOADER_MS) / SCATTER_MS);
+      // The first line is there from the start; each next one follows the last.
+      const formed = lines.map((_, line) =>
+        line === 0 ? 1.45 : (elapsed - line * LINE_MS) / FORM_MS,
+      );
+      // Once its particles land, a line turns into real, sharp text.
+      const sharp = formed.map((t) => clamp((t - 1) / 0.35));
+      lines.forEach((element, line) => {
+        element.style.opacity = String(sharp[line] * (1 - clamp(scatter * 6)));
+      });
+
+      ctx.setTransform(ratio, 0, 0, ratio, 0, 0);
+      ctx.clearRect(0, 0, width, height);
+      let color = "";
       for (const speck of specks) {
-        const visible = Math.max(0, 1 - scatter);
-        const moving = gathered < speck.delay + 0.55;
-        ctx.fillStyle = speck.color;
-        if (moving) {
-          // Fainter copies slightly in the past read as light trails.
-          ctx.globalAlpha = 0.16 * visible;
-          drawSpeck(speck, gathered - 0.03, scatter);
-          ctx.globalAlpha = 0.32 * visible;
-          drawSpeck(speck, gathered - 0.015, scatter);
-        }
-        ctx.globalAlpha = visible * (1 - glass * 0.85);
-        drawSpeck(speck, gathered, scatter);
+        const t = clamp((formed[speck.line] - speck.delay) / 0.55);
+        const alpha = scatter > 0 ? 1 - scatter : t * (1 - sharp[speck.line]);
+        if (alpha <= 0.01) continue;
+        const next = speck.isAccent ? accent : main;
+        if (next !== color) ctx.fillStyle = color = next;
+        ctx.globalAlpha = alpha;
+        const away = (1 - t) ** 3 + scatter * scatter * 0.9;
+        // Shrinks as it flies off, so the text turns to dust.
+        const size = speck.size * (1 - scatter * 0.4);
+        ctx.fillRect(
+          speck.x + speck.fromX * away,
+          speck.y + speck.fromY * away - scatter * 14,
+          size,
+          size,
+        );
       }
       if (scatter < 1) rafId = window.requestAnimationFrame(frame);
     };
-
-    const logo = new window.Image();
-    logo.onload = () => {
-      specks = createSpecks(logo, main, accent);
-      rafId = window.requestAnimationFrame(frame);
-    };
-    logo.src = logoImg.src;
-
-    return () => {
-      logo.onload = null;
-      window.cancelAnimationFrame(rafId);
-    };
-  }, [main, accent]);
+    rafId = window.requestAnimationFrame(frame);
+    return () => window.cancelAnimationFrame(rafId);
+  }, [linesRef, main, accent]);
 
   return (
-    <>
-      <svg width="0" height="0" className="absolute">
-        <filter
-          id="loader-glass"
-          x="-10%"
-          y="-10%"
-          width="120%"
-          height="120%"
-          colorInterpolationFilters="sRGB"
-        >
-          {/* A thin bright rim is all it takes to read as glass */}
-          <feMorphology in="SourceAlpha" operator="erode" radius="0.7" result="core" />
-          <feComposite in="SourceAlpha" in2="core" operator="out" result="outline" />
-          <feColorMatrix
-            in="outline"
-            values="0 0 0 0 1  0 0 0 0 1  0 0 0 0 1  0 0 0 0.55 0"
-            result="rim"
-          />
-          <feMerge>
-            <feMergeNode in="SourceGraphic" />
-            <feMergeNode in="rim" />
-          </feMerge>
-        </filter>
-      </svg>
-      <div
-        ref={glassRef}
-        className="loader-glass absolute"
-        style={{ width: LOGO_WIDTH, height: LOGO_HEIGHT, opacity: 0 }}
-      >
-        <div style={{ "--logo": `url(${logoImg.src})` } as CSSProperties} />
-      </div>
-      <canvas ref={canvasRef} className="absolute inset-0 size-full" />
-    </>
+    <canvas
+      ref={canvasRef}
+      className="absolute inset-0 size-full pointer-events-none"
+    />
   );
 }
 
@@ -189,12 +172,12 @@ export function PageLoader() {
     resolvedTheme !== "light",
   );
   const loaderRef = useRef<HTMLDivElement>(null);
+  const linesRef = useRef<HTMLDivElement>(null);
 
   // Set after mounting: the server can't know the theme, so it can't be in the HTML.
   useEffect(() => {
     loaderRef.current?.style.setProperty("--main", main);
-    loaderRef.current?.style.setProperty("--accent-glow", accent);
-  }, [main, accent]);
+  }, [main]);
 
   useEffect(() => {
     const prefersReduced = window.matchMedia(
@@ -216,30 +199,35 @@ export function PageLoader() {
           initial={false}
           exit={{ opacity: 0 }}
           transition={{ duration: SCATTER_MS / 1000, ease: "easeIn" }}
-          className="page-loader fixed inset-0 z-[100] flex items-center justify-center bg-background overflow-hidden"
+          className="page-loader fixed inset-0 z-[100] flex items-center justify-center bg-background px-6 overflow-hidden"
           aria-hidden="true"
         >
-          {/* A faint logo holds the spot until the particles arrive */}
-          <Image
-            src={logoImg}
-            alt=""
-            width={LOGO_WIDTH}
-            height={LOGO_HEIGHT}
-            priority
-            className="invert dark:invert-0 opacity-[0.06]"
-          />
-          <ParticleLogo colors={[main, accent]} />
-          <div className="absolute left-1/2 top-1/2 mt-28 flex -translate-x-1/2 flex-col items-center gap-4">
-            <span className="font-display text-xs font-bold uppercase tracking-[0.35em] text-foreground pl-[0.35em]">
-              Bhathiya<span className="text-muted-foreground">.dev</span>
-            </span>
-            <span className="loader-line">
-              <span
-                className="loader-fill"
-                style={{ animationDuration: `${LOADER_MS}ms` }}
-              />
-            </span>
+          <div className="loader-glow absolute h-[280px] w-[520px]" />
+          <div
+            ref={linesRef}
+            className="relative w-full max-w-[320px] space-y-2 font-mono text-xs sm:text-[13px]"
+          >
+            {BOOT_LINES.map(({ prefix, text }, index) => (
+              <div
+                key={text}
+                className={`flex items-center gap-2.5 ${index === 0 ? "font-medium text-foreground" : "text-muted-foreground opacity-0"}`}
+              >
+                <span
+                  data-text
+                  className={
+                    index === 0 ? "text-muted-foreground" : "loader-mark"
+                  }
+                >
+                  {prefix}
+                </span>
+                <span data-text>{text}</span>
+                {index === BOOT_LINES.length - 1 && (
+                  <span className="h-3.5 w-1.5 animate-pulse bg-foreground/85" />
+                )}
+              </div>
+            ))}
           </div>
+          <LineParticles linesRef={linesRef} colors={[main, accent]} />
         </motion.div>
       )}
     </AnimatePresence>
