@@ -3,8 +3,12 @@ import { Geist, Geist_Mono, Plus_Jakarta_Sans } from "next/font/google";
 import "./globals.css";
 import { ThemeProvider } from "@/components/theme-provider";
 import { BackgroundGlow } from "@/components/ui/background-glow";
+import { NanoHover } from "@/components/ui/nano-hover";
 import { PageLoader } from "@/components/ui/page-loader";
+import { GlassMotion } from "@/components/ui/glass-motion";
 import { ScrollProgress } from "@/components/ui/scroll-progress";
+import { ScrollToTopButton } from "@/components/ui/scroll-to-top-button";
+import { WhatsAppMessageButton } from "@/components/ui/whatsapp-message-button";
 import { SeasonalProvider } from "@/components/ui/seasonal-snow";
 import { NavBar } from "@/components/sections/nav-bar";
 import { Footer } from "@/components/sections/footer";
@@ -235,6 +239,7 @@ export default function RootLayout({
   return (
     <html
       lang="en"
+      data-scroll-behavior="smooth"
       className={`${geist.variable} ${plusJakartaSans.variable} ${geistMono.variable}`}
       suppressHydrationWarning
     >
@@ -255,12 +260,17 @@ export default function RootLayout({
           <SeasonalProvider>
             <PageLoader />
             <ScrollProgress />
+            <GlassMotion />
+            <NanoHover />
             <BackgroundGlow />
             <div className="min-h-screen flex flex-col">
               <NavBar />
               {children}
               <Footer />
             </div>
+            {/* Outside the glass footer: backdrop-filter would trap fixed children. */}
+            <ScrollToTopButton />
+            <WhatsAppMessageButton />
           </SeasonalProvider>
         </ThemeProvider>
       </body>

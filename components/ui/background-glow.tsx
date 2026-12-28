@@ -1,5 +1,6 @@
 "use client";
 
+import { NanoSwarm } from "@/components/ui/nano-swarm";
 import { useSeasonal } from "@/components/ui/seasonal-snow";
 import type { Season } from "@/lib/season";
 
@@ -75,6 +76,9 @@ export function BackgroundGlow() {
       <div
         className={`absolute top-[38%] left-[-12%] w-[460px] h-[460px] rounded-full bg-radial via-transparent to-transparent blur-3xl animate-ambient-float ${palette.left}`}
       />
+
+      {/* Particle swarm that travels with the scroll */}
+      <NanoSwarm season={activeSeason} />
 
       {/* Seasonal parallax dust & 4-corner viewport overlays */}
       {activeSeason === "christmas" && (

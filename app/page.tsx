@@ -6,6 +6,7 @@ import { ProjectsSection } from "@/components/sections/projects";
 import { ServicesSection } from "@/components/sections/services";
 import { SkillsSection } from "@/components/sections/skills";
 import { JsonLd } from "@/components/json-ld";
+import { getPublicRepoCount } from "@/lib/github";
 import { SITE_URL } from "@/lib/site";
 
 export const metadata: Metadata = {
@@ -25,11 +26,13 @@ const profilePage = {
   inLanguage: "en",
 };
 
-export default function Home() {
+export default async function Home() {
+  const publicRepoCount = await getPublicRepoCount();
+
   return (
     <main>
       <JsonLd data={profilePage} />
-      <HeroSection />
+      <HeroSection publicRepoCount={publicRepoCount} />
       <AboutSection />
       <ServicesSection />
       <SkillsSection />

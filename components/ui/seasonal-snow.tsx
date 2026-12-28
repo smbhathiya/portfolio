@@ -21,6 +21,7 @@ import {
   IconFlag,
   IconX,
 } from "@tabler/icons-react";
+import { runSteps } from "@/lib/effects-quality";
 import { getCurrentSeason, type Season } from "@/lib/season";
 
 interface SeasonalContextValue {
@@ -233,7 +234,7 @@ function SeasonalGreeting({ season }: { season: ActiveSeason }) {
           exit={{ opacity: 0, y: 12, scale: 0.96 }}
           transition={{ duration: 0.35, ease: [0.22, 1, 0.36, 1] }}
           aria-label="Seasonal greeting"
-          className="fixed bottom-4 left-4 right-4 sm:right-auto sm:left-6 md:bottom-6 z-50 sm:max-w-[390px] rounded-2xl border border-border/80 bg-card/85 px-4 py-3.5 shadow-lg"
+          className="fixed bottom-4 left-4 right-20 sm:right-auto sm:left-6 md:bottom-6 z-50 sm:max-w-[390px] rounded-2xl border border-border/80 bg-card/85 px-4 py-3.5 shadow-lg"
         >
           <div className="flex items-start gap-3">
             <div
@@ -354,7 +355,6 @@ function SnowCanvas() {
     };
     window.addEventListener("resize", handleResize);
 
-    let rafId = 0;
     let tick = 0;
 
     const render = () => {
@@ -388,13 +388,12 @@ function SnowCanvas() {
           }
         }
       }
-      rafId = window.requestAnimationFrame(render);
     };
 
-    rafId = window.requestAnimationFrame(render);
+    const stop = runSteps(render);
 
     return () => {
-      window.cancelAnimationFrame(rafId);
+      stop();
       window.removeEventListener("resize", handleResize);
     };
   }, [resolvedTheme]);
@@ -500,7 +499,6 @@ function NewYearCanvas() {
     // Subtle initial burst shortly after loader finishes
     const firstBurst = window.setTimeout(spawnBurst, 1400);
 
-    let rafId = 0;
     let tick = 0;
 
     const render = () => {
@@ -553,14 +551,13 @@ function NewYearCanvas() {
           ctx.fill();
         }
       }
-      rafId = window.requestAnimationFrame(render);
     };
 
-    rafId = window.requestAnimationFrame(render);
+    const stop = runSteps(render);
 
     return () => {
       window.clearTimeout(firstBurst);
-      window.cancelAnimationFrame(rafId);
+      stop();
       window.removeEventListener("resize", handleResize);
     };
   }, [resolvedTheme]);
@@ -676,7 +673,6 @@ function AvuruduCanvas() {
     };
     window.addEventListener("resize", handleResize);
 
-    let rafId = 0;
     let tick = 0;
 
     const render = () => {
@@ -721,13 +717,12 @@ function AvuruduCanvas() {
           }
         }
       }
-      rafId = window.requestAnimationFrame(render);
     };
 
-    rafId = window.requestAnimationFrame(render);
+    const stop = runSteps(render);
 
     return () => {
-      window.cancelAnimationFrame(rafId);
+      stop();
       window.removeEventListener("resize", handleResize);
     };
   }, [resolvedTheme]);
@@ -804,7 +799,6 @@ function FestivalCanvas({
     };
     window.addEventListener("resize", handleResize);
 
-    let rafId = 0;
     let tick = 0;
 
     const render = () => {
@@ -861,12 +855,11 @@ function FestivalCanvas({
           }
         }
       }
-      rafId = window.requestAnimationFrame(render);
     };
 
-    rafId = window.requestAnimationFrame(render);
+    const stop = runSteps(render);
     return () => {
-      window.cancelAnimationFrame(rafId);
+      stop();
       window.removeEventListener("resize", handleResize);
     };
   }, [resolvedTheme, darkColors, lightColors, shape, countDesktop, countMobile]);

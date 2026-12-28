@@ -2,9 +2,7 @@
 
 import { useRef, useState } from "react";
 import { motion, AnimatePresence } from "framer-motion";
-import { useGSAP } from "@gsap/react";
-import gsap from "gsap";
-import { ScrollTrigger } from "gsap/ScrollTrigger";
+import { useRevealOnView } from "@/lib/reveal";
 import { cn } from "@/lib/utils";
 import {
   IconBrandReact,
@@ -31,8 +29,6 @@ import {
   IconBrandFirebase,
   IconBrandStripe,
 } from "@tabler/icons-react";
-
-gsap.registerPlugin(useGSAP, ScrollTrigger);
 
 const categories = [
   {
@@ -114,40 +110,7 @@ export function SkillsSection() {
   const sectionRef = useRef<HTMLElement>(null);
   const [activeCat, setActiveCat] = useState(0);
 
-  useGSAP(
-    () => {
-      gsap.set(".skills-header", { opacity: 0, y: 20 });
-      gsap.set(".skills-card", { opacity: 0, y: 22 });
-
-      ScrollTrigger.create({
-        trigger: ".skills-header",
-        start: "top 84%",
-        onEnter: () => {
-          gsap.to(".skills-header", {
-            opacity: 1,
-            y: 0,
-            duration: 0.6,
-            ease: "power3.out",
-          });
-        },
-      });
-
-      ScrollTrigger.create({
-        trigger: ".skills-desktop-content",
-        start: "top 84%",
-        onEnter: () => {
-          gsap.to(".skills-card", {
-            opacity: 1,
-            y: 0,
-            duration: 0.55,
-            stagger: 0.1,
-            ease: "power3.out",
-          });
-        },
-      });
-    },
-    { scope: sectionRef },
-  );
+  useRevealOnView(sectionRef, ".skills-header, .skills-card");
 
   return (
     <section

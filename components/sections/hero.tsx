@@ -5,7 +5,6 @@ import Link from "next/link";
 // Static import: transparent background cutout PNG with immutable hashed cache.
 import heroPhoto from "@/public/me-nobg.png";
 import { Button } from "@/components/ui/button";
-import { getPublicProjects } from "@/data/projects";
 import {
   AnimatePresence,
   motion,
@@ -17,6 +16,7 @@ import {
 import { useEffect, useRef, useState, type MouseEvent } from "react";
 import { useGSAP } from "@gsap/react";
 import gsap from "gsap";
+import { prefersReducedMotion } from "@/lib/utils";
 import {
   IconBrandTwitter,
   IconBrandLinkedin,
@@ -56,7 +56,6 @@ const socials = [
 const metrics = [
   { value: "2+", label: "Years Experience" },
   { value: "10+", label: "Production Systems" },
-  { value: String(getPublicProjects().length), label: "Public Projects" },
 ];
 
 const rotatingRoles = [
@@ -130,7 +129,7 @@ function ScrambleText({
   );
 }
 
-export function HeroSection() {
+export function HeroSection({ publicRepoCount }: { publicRepoCount: number }) {
   const sectionRef = useRef<HTMLElement>(null);
   const [roleIndex, setRoleIndex] = useState(0);
   const { scrollY } = useScroll();
@@ -167,6 +166,8 @@ export function HeroSection() {
   useGSAP(
     () => {
       // Keep the LCP portrait visible immediately; subtle settle-in motion only.
+      if (prefersReducedMotion()) return;
+
       gsap.set(".hero-portrait", { y: 14, scale: 0.985 });
       gsap.set(".hero-reveal", { opacity: 0, y: 20 });
 
@@ -200,34 +201,11 @@ export function HeroSection() {
       onMouseLeave={handleHeroMouseLeave}
       className="min-h-screen relative overflow-hidden flex items-center"
     >
-      {/* Subtle architectural dot grid */}
-      <div className="absolute inset-0 pointer-events-none">
-        <div
-          className="absolute inset-0 mask-fade opacity-[0.045] dark:opacity-[0.07]"
-          style={{
-            backgroundImage:
-              "radial-gradient(circle, currentColor 1px, transparent 1px)",
-            backgroundSize: "28px 28px",
-          }}
-        />
-      </div>
-
       <div className="w-full pt-20 pb-16 sm:pt-24 sm:pb-20 lg:pt-28 lg:pb-20 relative z-10">
         <div className="container px-5 md:px-8 max-w-7xl mx-auto">
           <div className="grid grid-cols-1 lg:grid-cols-12 gap-7 sm:gap-10 lg:gap-12 items-center">
             {/* ── Left Column: Editorial Intro ── */}
             <div className="order-2 lg:order-1 lg:col-span-7 flex flex-col gap-5 sm:gap-6">
-              {/* Status badge */}
-              <div className="hero-reveal inline-flex items-center gap-2 w-fit rounded-full border border-border/80 bg-card/80 backdrop-blur-md px-3 sm:px-3.5 py-1.5 shadow-2xs">
-                <span className="relative flex h-2 w-2 shrink-0">
-                  <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-status opacity-75" />
-                  <span className="relative inline-flex rounded-full h-2 w-2 bg-status" />
-                </span>
-                <span className="font-mono text-[10px] sm:text-[11px] font-medium tracking-wider uppercase text-foreground/85">
-                  Available for new opportunities
-                </span>
-              </div>
-
               {/* Headline */}
               <div className="space-y-2.5 sm:space-y-3">
                 <div className="hero-reveal flex items-center gap-2 font-mono text-[11px] sm:text-xs font-medium tracking-wider sm:tracking-widest uppercase text-muted-foreground min-h-5 overflow-hidden">
@@ -243,7 +221,7 @@ export function HeroSection() {
                       {rotatingRoles[roleIndex]}
                     </motion.span>
                   </AnimatePresence>
-                  <span className="hidden sm:inline opacity-40">/</span>
+                  <span className="hidden sm:inline opacity-40">|</span>
                   <span className="hidden sm:inline shrink-0">Sri Lanka</span>
                 </div>
 
@@ -316,7 +294,10 @@ export function HeroSection() {
 
               {/* Metrics strip */}
               <div className="hero-reveal grid grid-cols-3 gap-3 sm:gap-8 pt-5 sm:pt-6 mt-1 sm:mt-2 border-t border-border/70 max-w-lg">
-                {metrics.map((m) => (
+                {[
+                  ...metrics,
+                  { value: String(publicRepoCount), label: "Public Projects" },
+                ].map((m) => (
                   <div key={m.label}>
                     <p className="font-display text-xl sm:text-2xl md:text-3xl font-bold tracking-tight text-foreground">
                       {m.value}
@@ -340,7 +321,7 @@ export function HeroSection() {
                 />
 
                 {/* Borderless transparent cutout blended straight into the background */}
-                <div className="relative aspect-[3/3.85] sm:aspect-[3/4] w-full flex items-end justify-center select-none">
+                <div className="relative aspect-[3/3.85] sm:aspect-[3/4] w-full flex items-end justify-center select-none mask-[linear-gradient(to_top,transparent,black_30%)]">
                   <Image
                     src={heroPhoto}
                     alt="Bhathiya Lakshan, Full Stack Software Engineer in Sri Lanka"
@@ -348,12 +329,6 @@ export function HeroSection() {
                     sizes="(max-width: 639px) 305px, (max-width: 1023px) 360px, 460px"
                     preload
                     className="object-contain object-bottom drop-shadow-[0_20px_35px_rgba(0,0,0,0.14)] dark:drop-shadow-[0_24px_40px_rgba(0,0,0,0.55)]"
-                  />
-
-                  {/* Smooth bottom gradient dissolve into the page background */}
-                  <div
-                    className="absolute inset-x-0 bottom-0 h-24 sm:h-32 bg-linear-to-t from-background via-background/80 to-transparent pointer-events-none z-10"
-                    aria-hidden="true"
                   />
                 </div>
 
@@ -387,11 +362,7 @@ export function HeroSection() {
           Scroll
         </span>
         <div className="w-4 h-7 border border-border rounded-full flex justify-center p-1">
-          <motion.div
-            animate={{ y: [0, 8, 0] }}
-            transition={{ duration: 1.6, repeat: Infinity, ease: "easeInOut" }}
-            className="w-1 h-1.5 bg-foreground/60 rounded-full"
-          />
+          <div className="animate-scroll-hint w-1 h-1.5 bg-foreground/60 rounded-full" />
         </div>
       </motion.div>
     </section>

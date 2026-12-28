@@ -2,9 +2,7 @@
 
 import { useRef, useState } from "react";
 import { motion } from "framer-motion";
-import { useGSAP } from "@gsap/react";
-import gsap from "gsap";
-import { ScrollTrigger } from "gsap/ScrollTrigger";
+import { useRevealOnView } from "@/lib/reveal";
 import { Button } from "@/components/ui/button";
 import { CONTACT_LIMITS } from "@/lib/contact-limits";
 import {
@@ -20,8 +18,6 @@ import {
   IconAlertCircle,
   IconArrowUpRight,
 } from "@tabler/icons-react";
-
-gsap.registerPlugin(useGSAP, ScrollTrigger);
 
 const contactInfo = [
   {
@@ -75,40 +71,7 @@ export function ContactSection({ standalone = false }: { standalone?: boolean })
   const [status, setStatus] = useState<FormStatus>("idle");
   const [errorMsg, setErrorMsg] = useState("");
 
-  useGSAP(
-    () => {
-      gsap.set(".contact-header", { opacity: 0, y: 20 });
-      gsap.set(".contact-col", { opacity: 0, y: 22 });
-
-      ScrollTrigger.create({
-        trigger: ".contact-header",
-        start: "top 84%",
-        onEnter: () => {
-          gsap.to(".contact-header", {
-            opacity: 1,
-            y: 0,
-            duration: 0.6,
-            ease: "power3.out",
-          });
-        },
-      });
-
-      ScrollTrigger.create({
-        trigger: ".contact-grid",
-        start: "top 84%",
-        onEnter: () => {
-          gsap.to(".contact-col", {
-            opacity: 1,
-            y: 0,
-            duration: 0.6,
-            stagger: 0.1,
-            ease: "power3.out",
-          });
-        },
-      });
-    },
-    { scope: sectionRef },
-  );
+  useRevealOnView(sectionRef, ".contact-header, .contact-col");
 
   const handleSubmit = async (e: React.FormEvent<HTMLFormElement>) => {
     e.preventDefault();

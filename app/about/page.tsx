@@ -170,7 +170,7 @@ export default function AboutPage() {
                 className="absolute top-[10%] left-1/2 -translate-x-1/2 w-[85%] aspect-square rounded-full bg-radial from-foreground/[0.08] dark:from-white/[0.08] via-transparent to-transparent blur-3xl pointer-events-none"
                 aria-hidden="true"
               />
-              <div className="relative aspect-[3/4] w-full flex items-end justify-center select-none">
+              <div className="relative aspect-[3/4] w-full flex items-end justify-center select-none mask-[linear-gradient(to_top,transparent,black_30%)]">
                 <Image
                   src={heroPhoto}
                   alt="Bhathiya Lakshan portrait"
@@ -178,10 +178,6 @@ export default function AboutPage() {
                   sizes="(max-width: 767px) 320px, 360px"
                   className="object-contain object-bottom"
                   priority
-                />
-                <div
-                  className="absolute inset-x-0 bottom-0 h-28 bg-linear-to-t from-background via-background/80 to-transparent pointer-events-none"
-                  aria-hidden="true"
                 />
               </div>
               <div className="relative z-10 -mt-4 flex items-center justify-center gap-2">
