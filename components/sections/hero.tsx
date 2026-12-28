@@ -5,7 +5,6 @@ import Link from "next/link";
 // Static import: transparent background cutout PNG with immutable hashed cache.
 import heroPhoto from "@/public/me-nobg.png";
 import { Button } from "@/components/ui/button";
-import { getPublicProjects } from "@/data/projects";
 import {
   AnimatePresence,
   motion,
@@ -57,7 +56,6 @@ const socials = [
 const metrics = [
   { value: "2+", label: "Years Experience" },
   { value: "10+", label: "Production Systems" },
-  { value: String(getPublicProjects().length), label: "Public Projects" },
 ];
 
 const rotatingRoles = [
@@ -131,7 +129,7 @@ function ScrambleText({
   );
 }
 
-export function HeroSection() {
+export function HeroSection({ publicRepoCount }: { publicRepoCount: number }) {
   const sectionRef = useRef<HTMLElement>(null);
   const [roleIndex, setRoleIndex] = useState(0);
   const { scrollY } = useScroll();
@@ -296,7 +294,10 @@ export function HeroSection() {
 
               {/* Metrics strip */}
               <div className="hero-reveal grid grid-cols-3 gap-3 sm:gap-8 pt-5 sm:pt-6 mt-1 sm:mt-2 border-t border-border/70 max-w-lg">
-                {metrics.map((m) => (
+                {[
+                  ...metrics,
+                  { value: String(publicRepoCount), label: "Public Projects" },
+                ].map((m) => (
                   <div key={m.label}>
                     <p className="font-display text-xl sm:text-2xl md:text-3xl font-bold tracking-tight text-foreground">
                       {m.value}

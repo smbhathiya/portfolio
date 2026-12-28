@@ -290,6 +290,7 @@
 }
 
 [class*="bg-card/"],
+:is(a, button)[class*="bg-background/"],
 .glass,
 .glass-frosted {
   background-color: var(--glass-tint);
@@ -311,31 +312,108 @@
   border-style: solid;
 }
 
-:is(a, button, article, .group, [class*="hover:"]):is([class*="bg-card/"], .glass):hover {
+:is(a, button, article, .group, [class*="hover:"]):is([class*="bg-card/"], [class*="bg-background/"], .glass):hover {
   background-color: var(--glass-tint-hover);
 }
 
 /* Pieces that sit inside a glass surface: tinted and rimmed, no second blur. */
-[class*="bg-background/"][class*="border-"],
+[class*="bg-background/"][class*="border-"]:not(a, button),
 [class*="bg-secondary/"],
 .bg-card {
   background-color: var(--glass-inset);
 }
 
-:is([class*="bg-background/"][class*="border-"], [class*="bg-secondary/"], .bg-card):not(input, textarea) {
+:is([class*="bg-background/"][class*="border-"], [class*="bg-secondary/"], .bg-card):not(input, textarea, a, button) {
   box-shadow: inset 0 1px 0 0 var(--glass-sheen);
 }
 
 /* The rim is a box-shadow, so it would hide Tailwind's focus rings. */
-:is(a, button, input):is([class*="bg-card/"], .glass):focus-visible {
+:is(a, button, input):is([class*="bg-card/"], [class*="bg-background/"], .glass, .bg-primary):focus-visible {
   outline: 2px solid var(--ring);
   outline-offset: 2px;
+}
+
+/* Solid buttons: the same thin glass, tinted with the main colour */
+:is(a, button).bg-primary {
+  background-color: color-mix(in srgb, var(--primary) 84%, transparent);
+  background-image: linear-gradient(180deg, rgb(255 255 255 / 0.2), transparent 55%);
+  backdrop-filter: blur(12px) saturate(180%);
+  box-shadow:
+    inset 0 1px 0 0 rgb(255 255 255 / 0.4),
+    inset 0 0 0 1px rgb(255 255 255 / 0.12),
+    var(--glass-shadow);
+}
+
+:is(a, button).bg-primary:hover {
+  background-color: color-mix(in srgb, var(--primary) 92%, transparent);
 }
 
 /* Sliding highlight behind the active nav item */
 .glass-bubble {
   background-color: color-mix(in srgb, var(--foreground) 8%, transparent);
   box-shadow: var(--glass-rim);
+}
+
+/* Page loader: a clear glass logo and a slim glass progress line. --main and
+   --accent-glow are the season's colours (components/ui/page-loader.tsx). */
+.loader-glass {
+  filter: url(#loader-glass);
+}
+
+.loader-glass > div {
+  width: 100%;
+  height: 100%;
+  background: linear-gradient(
+    115deg,
+    color-mix(in srgb, var(--main, #38bdf8) 62%, transparent),
+    color-mix(in srgb, var(--accent-glow, #818cf8) 38%, transparent) 55%,
+    color-mix(in srgb, var(--accent-glow, #818cf8) 62%, transparent)
+  );
+  mask: var(--logo) center / 100% 100% no-repeat;
+}
+
+.loader-line {
+  display: block;
+  width: 10rem;
+  height: 6px;
+  overflow: hidden;
+  border-radius: 999px;
+  background-color: var(--glass-tint);
+  box-shadow:
+    inset 0 0 0 1px var(--glass-border),
+    inset 0 1px 0 0 var(--glass-sheen);
+}
+
+@keyframes loader-fill {
+  from {
+    transform: translateX(-100%);
+  }
+}
+
+.loader-fill {
+  display: block;
+  height: 100%;
+  border-radius: 999px;
+  background: linear-gradient(90deg, var(--main, #38bdf8), var(--accent-glow, #818cf8));
+  box-shadow: inset 0 1px 0 0 rgb(255 255 255 / 0.45);
+  opacity: 0.85;
+  animation: loader-fill 1.4s cubic-bezier(0.4, 0, 0.2, 1) both;
+}
+
+/* Particles inside the hovered card or button (components/ui/nano-hover.tsx):
+   above its background, below its content. */
+[data-nano] {
+  isolation: isolate;
+}
+
+.nano-hover {
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  width: 100%;
+  height: 100%;
+  max-width: none;
+  pointer-events: none;
 }
 
 /* ── Seasonal Winter / Christmas Snowfield & Crystalline Ice Frost ── */

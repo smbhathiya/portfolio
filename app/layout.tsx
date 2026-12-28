@@ -3,6 +3,7 @@ import { Geist, Geist_Mono, Plus_Jakarta_Sans } from "next/font/google";
 import "./globals.css";
 import { ThemeProvider } from "@/components/theme-provider";
 import { BackgroundGlow } from "@/components/ui/background-glow";
+import { NanoHover } from "@/components/ui/nano-hover";
 import { PageLoader } from "@/components/ui/page-loader";
 import { GlassMotion } from "@/components/ui/glass-motion";
 import { ScrollProgress } from "@/components/ui/scroll-progress";
@@ -259,6 +260,7 @@ export default function RootLayout({
             <PageLoader />
             <ScrollProgress />
             <GlassMotion />
+            <NanoHover />
             <BackgroundGlow />
             <div className="min-h-screen flex flex-col">
               <NavBar />

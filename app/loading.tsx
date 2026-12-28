@@ -1,15 +1,20 @@
+import Image from "next/image";
+import logoImg from "@/public/logo.png";
+
 export default function Loading() {
   return (
     <div
-      className="flex-1 min-h-[60vh] flex items-center justify-center px-5 font-mono text-xs text-muted-foreground"
+      className="flex-1 min-h-[80vh] flex items-center justify-center"
       role="status"
       aria-label="Loading page"
     >
-      <div className="inline-flex items-center gap-2">
-        <span className="text-status">&gt;</span>
-        <span className="text-foreground tracking-wider">loading</span>
-        <span className="inline-block w-1.5 h-4 bg-foreground/80 animate-pulse" />
-      </div>
+      <Image
+        src={logoImg}
+        alt=""
+        width={96}
+        height={66}
+        className="invert dark:invert-0 opacity-60 animate-pulse"
+      />
     </div>
   );
 }

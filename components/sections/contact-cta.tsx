@@ -36,7 +36,7 @@ export function ContactCtaSection() {
               rel="noopener noreferrer"
               className="inline-flex items-center justify-center gap-2 h-12 px-6 rounded-full border border-border/80 bg-background/75 text-sm font-medium hover:border-foreground/30 hover:bg-accent transition-colors"
             >
-              <IconBrandWhatsapp className="w-4 h-4 text-emerald-500" />
+              <IconBrandWhatsapp className="w-4 h-4" />
               WhatsApp
             </a>
           </div>

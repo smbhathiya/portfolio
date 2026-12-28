@@ -3,24 +3,10 @@
 import { usePathname } from "next/navigation";
 import { useTheme } from "next-themes";
 import { useEffect, useRef } from "react";
+import { LOADER_MS } from "@/components/ui/page-loader";
 import { createNanoShapes, seeded } from "@/lib/nano-shapes";
 import type { Season } from "@/lib/season";
-
-type Colors = [main: string, accent: string];
-
-const palettes: Record<
-  Exclude<Season, null> | "default",
-  { light: Colors; dark: Colors }
-> = {
-  default: { light: ["#0284c7", "#4f46e5"], dark: ["#7dd3fc", "#818cf8"] },
-  christmas: { light: ["#0284c7", "#2563eb"], dark: ["#e0f2fe", "#60a5fa"] },
-  "new-year": { light: ["#7c3aed", "#0284c7"], dark: ["#a78bfa", "#67e8f9"] },
-  avurudu: { light: ["#ea580c", "#e11d48"], dark: ["#fbbf24", "#fb7185"] },
-  vesak: { light: ["#ca8a04", "#ea580c"], dark: ["#fef08a", "#fdba74"] },
-  deepavali: { light: ["#c026d3", "#e11d48"], dark: ["#f0abfc", "#fb7185"] },
-  eid: { light: ["#059669", "#0d9488"], dark: ["#6ee7b7", "#5eead4"] },
-  independence: { light: ["#dc2626", "#059669"], dark: ["#fca5a5", "#fcd34d"] },
-};
+import { getSeasonColors, hexToRgb, type SeasonColors } from "@/lib/season-colors";
 
 interface Stop {
   /** Centre, as a fraction of the screen. */
@@ -53,6 +39,12 @@ const narrowStops: Stop[] = [
 /** Screens of scrolling between one stop and the next. */
 const SCREENS_PER_STOP = 1.1;
 const RIPPLE_SECONDS = 1.6;
+const ASSEMBLE_SECONDS = 2.6;
+/** Fainter copies drawn slightly in the past, which read as light trails. */
+const TRAILS = [
+  { delay: 0.09, opacity: 0.4 },
+  { delay: 0.18, opacity: 0.18 },
+];
 
 const VERTEX = `
 attribute vec3 from;
@@ -68,6 +60,9 @@ uniform float time;
 uniform float travel;
 uniform float ratio;
 uniform float spin;
+uniform float assembled;
+uniform float flow;
+uniform float energy;
 uniform vec3 pointer;
 uniform vec3 ripple;
 uniform vec3 mainColor;
@@ -93,11 +88,18 @@ void main() {
     // Particles leave one after another, so the swarm streams between shapes.
     float t = smoothstep(0.0, 1.0, clamp(travel * 1.6 - seed.x * 0.6, 0.0, 1.0));
     // Nanobots stream along the structure, fading at each end of their path.
-    float trip = fract(seed.y + time * (0.05 + seed.z * 0.09));
+    float trip = fract(seed.y + flow * (0.05 + seed.z * 0.09));
     vec3 p = mix(from + fromPath * trip, to + toPath * trip, t);
     float moving = step(0.0001, dot(mix(fromPath, toPath, t), mix(fromPath, toPath, t)));
     presence = mix(1.0, smoothstep(0.0, 0.12, trip) * smoothstep(1.0, 0.88, trip), moving);
     float flight = sin(t * 3.14159);
+    // On arrival the particles spiral in from all around and lock into place.
+    float joined = clamp(assembled * 1.7 - seed.z * 0.7, 0.0, 1.0);
+    float loose = pow(1.0 - joined, 3.0);
+    p += normalize(seed.xyz - 0.5) * loose * (1.5 + seed.x * 2.5);
+    float whirl = loose * 3.0;
+    p.xz = mat2(cos(whirl), sin(whirl), -sin(whirl), cos(whirl)) * p.xz;
+    presence *= smoothstep(0.0, 0.5, joined);
     p += (seed.xyz - 0.5) * flight * 1.2;
     // Bands of energy run through the structure.
     float pulse = pow(0.5 + 0.5 * sin(p.y * 2.6 + p.x * 1.2 - time * 1.5), 10.0);
@@ -111,14 +113,15 @@ void main() {
 
     depth = p.z;
     pixel = center + vec2(p.x, -p.y) * size * (3.2 / (3.2 - p.z));
-    glow = flight * 0.3 + pulse * 0.55;
+    glow = flight * 0.3 + pulse * 0.55 + energy * 0.35 + loose * 0.4;
   }
 
-  // The pointer parts the swarm like a magnetic field.
+  // The pointer parts the swarm like a magnet and sets it swirling.
   vec2 away = pixel - pointer.xy;
   float reach = length(away) + 0.001;
   float field = exp(-reach * reach / 9000.0) * pointer.z;
-  pixel += (away / reach) * field * 46.0;
+  pixel += (away / reach) * field * 40.0;
+  pixel += vec2(-away.y, away.x) / reach * field * (26.0 + 12.0 * sin(time * 1.7 + seed.x * 6.283));
 
   vec2 outward = pixel - ripple.xy;
   float distance = length(outward) + 0.001;
@@ -162,11 +165,6 @@ void main() {
   gl_FragColor = vec4(lit, 1.0) * color.a * shape;
 }`;
 
-function toRgb(hex: string): [number, number, number] {
-  const value = parseInt(hex.slice(1), 16);
-  return [(value >> 16) / 255, ((value >> 8) & 255) / 255, (value & 255) / 255];
-}
-
 function createProgram(gl: WebGLRenderingContext): WebGLProgram | null {
   const program = gl.createProgram();
   for (const [type, source] of [
@@ -195,7 +193,7 @@ function mix(a: number, b: number, t: number) {
  */
 export function NanoSwarm({ season }: { season: Season }) {
   const canvasRef = useRef<HTMLCanvasElement>(null);
-  const colorsRef = useRef<{ colors: Colors; isDark: boolean } | null>(null);
+  const colorsRef = useRef<{ colors: SeasonColors; isDark: boolean } | null>(null);
   const firstStopRef = useRef(0);
   const redrawRef = useRef<(() => void) | null>(null);
   const { resolvedTheme } = useTheme();
@@ -205,7 +203,7 @@ export function NanoSwarm({ season }: { season: Season }) {
   useEffect(() => {
     const isDark = resolvedTheme !== "light";
     colorsRef.current = {
-      colors: palettes[season ?? "default"][isDark ? "dark" : "light"],
+      colors: getSeasonColors(season, isDark),
       isDark,
     };
     // Other pages skip the hero's stop, so the swarm flies aside on navigation.
@@ -240,6 +238,10 @@ export function NanoSwarm({ season }: { season: Season }) {
     let ratio = 1;
     let time = 0;
     let stage = firstStopRef.current;
+    let flow = 0;
+    let energy = 0;
+    // Below zero is waiting: assembly begins as the page loader clears.
+    let assembled = -LOADER_MS / 1000 / ASSEMBLE_SECONDS;
     let lastFrame = 0;
     let rafId = 0;
 
@@ -284,6 +286,9 @@ export function NanoSwarm({ season }: { season: Season }) {
     const stopIndex = (whole: number) =>
       whole === 0 ? 0 : ((whole - 1) % (shapes.length - 1)) + 1;
 
+    /** Fast scrolling pushes the particles along the structure harder. */
+    const flowSpeed = () => 1 + energy * 7;
+
     const draw = () => {
       if (!program || !colorsRef.current || !width) return;
       const { colors, isDark } = colorsRef.current;
@@ -320,17 +325,27 @@ export function NanoSwarm({ season }: { season: Season }) {
       gl.uniform1f(uniform("size"), mix(a.size, b.size, eased) * shorter);
       gl.uniform1f(uniform("tilt"), mix(a.tilt, b.tilt, eased));
       gl.uniform1f(uniform("travel"), linear);
-      gl.uniform1f(uniform("time"), time);
       gl.uniform1f(uniform("ratio"), ratio);
       gl.uniform3f(uniform("pointer"), pointer.x, pointer.y, pointer.pull);
       gl.uniform3f(uniform("ripple"), ripple.x, ripple.y, ripple.age);
-      gl.uniform3fv(uniform("mainColor"), toRgb(colors[0]));
-      gl.uniform3fv(uniform("accentColor"), toRgb(colors[1]));
+      gl.uniform3fv(uniform("mainColor"), hexToRgb(colors[0]));
+      gl.uniform3fv(uniform("accentColor"), hexToRgb(colors[1]));
       // Scrolling turns the structure as well as moving it.
       gl.uniform1f(uniform("spin"), stage * 1.1);
-      gl.uniform1f(uniform("opacity"), mix(a.opacity, b.opacity, eased));
+      gl.uniform1f(uniform("assembled"), assembled);
+      gl.uniform1f(uniform("energy"), energy);
       gl.uniform1f(uniform("isDark"), isDark ? 1 : 0);
-      gl.drawArrays(gl.POINTS, 0, count);
+      const opacity = mix(a.opacity, b.opacity, eased);
+      const passes = motionQuery.matches
+        ? [{ delay: 0, opacity: 1 }]
+        : [...TRAILS, { delay: 0, opacity: 1 }];
+      for (const pass of passes) {
+        // Everything moves faster with energy, so the trails stretch out too.
+        gl.uniform1f(uniform("time"), time - pass.delay);
+        gl.uniform1f(uniform("flow"), flow - pass.delay * flowSpeed());
+        gl.uniform1f(uniform("opacity"), opacity * pass.opacity);
+        gl.drawArrays(gl.POINTS, 0, count);
+      }
     };
 
     // Browsers pause requestAnimationFrame in hidden tabs, so this idles there.
@@ -341,7 +356,12 @@ export function NanoSwarm({ season }: { season: Season }) {
       const target =
         firstStopRef.current +
         Math.max(window.scrollY, 0) / (window.innerHeight * SCREENS_PER_STOP);
+      const previous = stage;
       stage = Math.max(0, mix(stage, target, 1 - Math.exp(-dt * 4.5)));
+      const speed = dt > 0 ? Math.abs(stage - previous) / dt : 0;
+      energy = mix(energy, Math.min(speed * 0.8, 1), 1 - Math.exp(-dt * 5));
+      flow += dt * flowSpeed();
+      assembled = Math.min(assembled + dt / ASSEMBLE_SECONDS, 1);
       const follow = 1 - Math.exp(-dt * 12);
       pointer.x = mix(pointer.x, pointer.targetX, follow);
       pointer.y = mix(pointer.y, pointer.targetY, follow);
@@ -358,6 +378,8 @@ export function NanoSwarm({ season }: { season: Season }) {
         // Reduced motion: one still shape that doesn't travel or react.
         stage = firstStopRef.current;
         pointer.pull = 0;
+        energy = 0;
+        assembled = 1;
         ripple.age = RIPPLE_SECONDS;
         draw();
       } else {

@@ -4,7 +4,8 @@ import { usePathname } from "next/navigation";
 import { useEffect, useLayoutEffect, useRef } from "react";
 
 /** Surfaces that carry the liquid glass style in globals.css. */
-const GLASS = '[class*="bg-card/"], .glass';
+const GLASS =
+  '[class*="bg-card/"], :is(a, button)[class*="bg-background/"], .glass';
 
 /** Blocks on inner pages that rise into focus as they scroll into view. */
 const REVEALS = 'h1, h2, article, [class*="bg-card/"][class*="rounded-"]';
