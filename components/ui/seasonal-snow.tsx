@@ -224,7 +224,7 @@ function SeasonalGreeting({ season }: { season: ActiveSeason }) {
           exit={{ opacity: 0, y: 12, scale: 0.96 }}
           transition={{ duration: 0.35, ease: [0.22, 1, 0.36, 1] }}
           aria-label="Seasonal greeting"
-          className="fixed bottom-4 left-4 right-4 sm:right-auto sm:left-6 md:bottom-6 z-50 sm:max-w-[390px] rounded-2xl border border-border/80 bg-card/85 px-4 py-3.5 shadow-lg"
+          className="fixed bottom-4 left-4 right-20 sm:right-auto sm:left-6 md:bottom-6 z-50 sm:max-w-[390px] rounded-2xl border border-border/80 bg-card/85 px-4 py-3.5 shadow-lg"
         >
           <div className="flex items-start gap-3">
             <div

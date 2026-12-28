@@ -4,6 +4,7 @@ import { useRef, useState } from "react";
 import { motion } from "framer-motion";
 import { useGSAP } from "@gsap/react";
 import gsap from "gsap";
+import { prefersReducedMotion } from "@/lib/utils";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
 import { Button } from "@/components/ui/button";
 import {
@@ -76,8 +77,10 @@ export function ContactSection({ standalone = false }: { standalone?: boolean })
 
   useGSAP(
     () => {
-      gsap.set(".contact-header", { opacity: 0, y: 20 });
-      gsap.set(".contact-col", { opacity: 0, y: 22 });
+      if (prefersReducedMotion()) return;
+
+      gsap.set(".contact-header", { opacity: 0, y: 20, filter: "blur(10px)" });
+      gsap.set(".contact-col", { opacity: 0, y: 22, filter: "blur(10px)" });
 
       ScrollTrigger.create({
         trigger: ".contact-header",
@@ -86,7 +89,9 @@ export function ContactSection({ standalone = false }: { standalone?: boolean })
           gsap.to(".contact-header", {
             opacity: 1,
             y: 0,
-            duration: 0.6,
+            filter: "blur(0px)",
+            clearProps: "filter",
+            duration: 0.8,
             ease: "power3.out",
           });
         },
@@ -99,7 +104,9 @@ export function ContactSection({ standalone = false }: { standalone?: boolean })
           gsap.to(".contact-col", {
             opacity: 1,
             y: 0,
-            duration: 0.6,
+            filter: "blur(0px)",
+            clearProps: "filter",
+            duration: 0.8,
             stagger: 0.1,
             ease: "power3.out",
           });

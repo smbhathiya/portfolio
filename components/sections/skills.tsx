@@ -5,7 +5,7 @@ import { motion, AnimatePresence } from "framer-motion";
 import { useGSAP } from "@gsap/react";
 import gsap from "gsap";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
-import { cn } from "@/lib/utils";
+import { cn, prefersReducedMotion } from "@/lib/utils";
 import {
   IconBrandReact,
   IconBrandNextjs,
@@ -116,8 +116,10 @@ export function SkillsSection() {
 
   useGSAP(
     () => {
-      gsap.set(".skills-header", { opacity: 0, y: 20 });
-      gsap.set(".skills-card", { opacity: 0, y: 22 });
+      if (prefersReducedMotion()) return;
+
+      gsap.set(".skills-header", { opacity: 0, y: 20, filter: "blur(10px)" });
+      gsap.set(".skills-card", { opacity: 0, y: 22, filter: "blur(10px)" });
 
       ScrollTrigger.create({
         trigger: ".skills-header",
@@ -126,7 +128,9 @@ export function SkillsSection() {
           gsap.to(".skills-header", {
             opacity: 1,
             y: 0,
-            duration: 0.6,
+            filter: "blur(0px)",
+            clearProps: "filter",
+            duration: 0.8,
             ease: "power3.out",
           });
         },
@@ -139,7 +143,9 @@ export function SkillsSection() {
           gsap.to(".skills-card", {
             opacity: 1,
             y: 0,
-            duration: 0.55,
+            filter: "blur(0px)",
+            clearProps: "filter",
+            duration: 0.8,
             stagger: 0.1,
             ease: "power3.out",
           });

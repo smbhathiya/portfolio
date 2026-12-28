@@ -4,6 +4,7 @@ import { useRef } from "react";
 import Link from "next/link";
 import { useGSAP } from "@gsap/react";
 import gsap from "gsap";
+import { prefersReducedMotion } from "@/lib/utils";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
 import { getPublicProjects } from "@/data/projects";
 import { ProjectCard } from "@/components/projects/project-card";
@@ -20,8 +21,10 @@ export function ProjectsSection() {
 
   useGSAP(
     () => {
-      gsap.set(".projects-header", { opacity: 0, y: 20 });
-      gsap.set(".project-card", { opacity: 0, y: 26 });
+      if (prefersReducedMotion()) return;
+
+      gsap.set(".projects-header", { opacity: 0, y: 20, filter: "blur(10px)" });
+      gsap.set(".project-card", { opacity: 0, y: 26, filter: "blur(10px)" });
 
       ScrollTrigger.create({
         trigger: ".projects-header",
@@ -30,7 +33,9 @@ export function ProjectsSection() {
           gsap.to(".projects-header", {
             opacity: 1,
             y: 0,
-            duration: 0.6,
+            filter: "blur(0px)",
+            clearProps: "filter",
+            duration: 0.8,
             ease: "power3.out",
           });
         },
@@ -44,7 +49,9 @@ export function ProjectsSection() {
             gsap.to(el, {
               opacity: 1,
               y: 0,
-              duration: 0.55,
+              filter: "blur(0px)",
+              clearProps: "filter",
+              duration: 0.8,
               delay: (i % 3) * 0.08,
               ease: "power3.out",
             });

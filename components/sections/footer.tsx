@@ -4,8 +4,6 @@ import Link from "next/link";
 import Image from "next/image";
 import logoImg from "@/public/logo.png";
 import { usePathname } from "next/navigation";
-import { ScrollToTopButton } from "../ui/scroll-to-top-button";
-import { WhatsAppMessageButton } from "../ui/whatsapp-message-button";
 import {
   IconBrandGithub,
   IconBrandLinkedin,
@@ -209,8 +207,6 @@ export function Footer() {
         </div>
       </div>
 
-      <ScrollToTopButton />
-      <WhatsAppMessageButton />
     </footer>
   );
 }

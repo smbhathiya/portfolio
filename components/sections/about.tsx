@@ -5,6 +5,7 @@ import { IconSchool, IconBriefcase } from "@tabler/icons-react";
 import { workExperience, education } from "@/data/aboutData";
 import { useGSAP } from "@gsap/react";
 import gsap from "gsap";
+import { prefersReducedMotion } from "@/lib/utils";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
 
 gsap.registerPlugin(useGSAP, ScrollTrigger);
@@ -30,8 +31,10 @@ export function AboutSection() {
 
   useGSAP(
     () => {
-      gsap.set(".about-header", { opacity: 0, y: 20 });
-      gsap.set(".about-row", { opacity: 0, y: 18 });
+      if (prefersReducedMotion()) return;
+
+      gsap.set(".about-header", { opacity: 0, y: 20, filter: "blur(10px)" });
+      gsap.set(".about-row", { opacity: 0, y: 18, filter: "blur(10px)" });
 
       ScrollTrigger.create({
         trigger: ".about-header",
@@ -40,7 +43,9 @@ export function AboutSection() {
           gsap.to(".about-header", {
             opacity: 1,
             y: 0,
-            duration: 0.6,
+            filter: "blur(0px)",
+            clearProps: "filter",
+            duration: 0.8,
             ease: "power3.out",
           });
         },
@@ -54,7 +59,9 @@ export function AboutSection() {
             gsap.to(el, {
               opacity: 1,
               y: 0,
-              duration: 0.5,
+              filter: "blur(0px)",
+              clearProps: "filter",
+              duration: 0.8,
               delay: (i % 3) * 0.06,
               ease: "power3.out",
             });

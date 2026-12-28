@@ -81,9 +81,9 @@ export function NavBar() {
 
   return (
     <>
-      {/* ─── Top Header (Seamless Transparent Blur on Desktop & Mobile) ─── */}
-      <header className="fixed top-0 left-0 right-0 z-50 h-16 md:h-[72px] glass-frosted border-0! transition-all duration-300">
-        <div className="container max-w-7xl mx-auto h-full px-5 md:px-8 flex items-center justify-between">
+      {/* ─── Floating liquid glass capsule ─── */}
+      <header className="fixed top-3 inset-x-3 md:inset-x-6 z-50">
+        <div className="glass-frosted max-w-5xl mx-auto h-14 rounded-full pl-5 pr-2.5 flex items-center justify-between">
           {/* Brand wordmark */}
           <Link
             href="/"
@@ -126,7 +126,7 @@ export function NavBar() {
                   {isActive && (
                     <motion.span
                       layoutId="active-nav-indicator"
-                      className="absolute inset-x-3.5 -bottom-[1px] h-[2px] rounded-full bg-foreground"
+                      className="absolute inset-0 rounded-full glass-bubble"
                       transition={{
                         type: "spring",
                         stiffness: 420,

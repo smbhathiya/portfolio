@@ -1,0 +1,443 @@
+"use client";
+
+import { usePathname } from "next/navigation";
+import { useTheme } from "next-themes";
+import { useEffect, useRef } from "react";
+import { createNanoShapes, seeded } from "@/lib/nano-shapes";
+import type { Season } from "@/lib/season";
+
+type Colors = [main: string, accent: string];
+
+const palettes: Record<
+  Exclude<Season, null> | "default",
+  { light: Colors; dark: Colors }
+> = {
+  default: { light: ["#0284c7", "#4f46e5"], dark: ["#7dd3fc", "#818cf8"] },
+  christmas: { light: ["#0284c7", "#2563eb"], dark: ["#e0f2fe", "#60a5fa"] },
+  "new-year": { light: ["#7c3aed", "#0284c7"], dark: ["#a78bfa", "#67e8f9"] },
+  avurudu: { light: ["#ea580c", "#e11d48"], dark: ["#fbbf24", "#fb7185"] },
+  vesak: { light: ["#ca8a04", "#ea580c"], dark: ["#fef08a", "#fdba74"] },
+  deepavali: { light: ["#c026d3", "#e11d48"], dark: ["#f0abfc", "#fb7185"] },
+  eid: { light: ["#059669", "#0d9488"], dark: ["#6ee7b7", "#5eead4"] },
+  independence: { light: ["#dc2626", "#059669"], dark: ["#fca5a5", "#fcd34d"] },
+};
+
+interface Stop {
+  /** Centre, as a fraction of the screen. */
+  x: number;
+  y: number;
+  /** Size, as a fraction of the screen's shorter side. */
+  size: number;
+  /** Lean, in radians. */
+  tilt: number;
+  opacity: number;
+}
+
+// One stop per shape. Scrolling flies the swarm from each stop to the next, and
+// after the last it loops back to the second, since the first belongs to the hero.
+const wideStops: Stop[] = [
+  { x: 0.77, y: 0.46, size: 0.4, tilt: 0.25, opacity: 1 },
+  { x: 0.1, y: 0.52, size: 0.4, tilt: 0.5, opacity: 0.75 },
+  { x: 0.91, y: 0.48, size: 0.42, tilt: -0.3, opacity: 0.75 },
+  { x: 0.5, y: 0.72, size: 0.55, tilt: 0.15, opacity: 0.5 },
+  { x: 0.08, y: 0.45, size: 0.42, tilt: -0.4, opacity: 0.7 },
+];
+const narrowStops: Stop[] = [
+  { x: 0.5, y: 0.34, size: 0.5, tilt: 0.25, opacity: 0.9 },
+  { x: 0.02, y: 0.5, size: 0.55, tilt: 0.5, opacity: 0.45 },
+  { x: 0.98, y: 0.45, size: 0.55, tilt: -0.3, opacity: 0.45 },
+  { x: 0.5, y: 0.8, size: 0.7, tilt: 0.15, opacity: 0.35 },
+  { x: 0.02, y: 0.4, size: 0.55, tilt: -0.4, opacity: 0.45 },
+];
+
+/** Screens of scrolling between one stop and the next. */
+const SCREENS_PER_STOP = 1.1;
+const RIPPLE_SECONDS = 1.6;
+
+const VERTEX = `
+attribute vec3 from;
+attribute vec3 to;
+attribute vec4 seed;
+uniform vec2 screen;
+uniform vec2 center;
+uniform float size;
+uniform float tilt;
+uniform float time;
+uniform float travel;
+uniform float ratio;
+uniform float spin;
+uniform vec3 pointer;
+uniform vec3 ripple;
+uniform vec3 mainColor;
+uniform vec3 accentColor;
+uniform float opacity;
+varying vec4 color;
+
+void main() {
+  vec2 pixel;
+  float depth;
+  float glow = 0.0;
+
+  if (seed.w < 0.09) {
+    // A few particles never join a shape and drift across the whole screen.
+    vec2 drift = vec2(sin(time * 0.13 + seed.x * 40.0), cos(time * 0.11 + seed.y * 40.0));
+    pixel = (seed.xy + drift * 0.03) * screen;
+    pixel.y = mod(pixel.y - time * (4.0 + seed.z * 8.0), screen.y);
+    depth = seed.z * 0.8 - 0.5;
+  } else {
+    // Particles leave one after another, so the swarm streams between shapes.
+    float t = smoothstep(0.0, 1.0, clamp(travel * 1.6 - seed.x * 0.6, 0.0, 1.0));
+    vec3 p = mix(from, to, t);
+    float flight = sin(t * 3.14159);
+    p += (seed.xyz - 0.5) * flight * 1.2;
+    // Bands of energy run through the structure.
+    float pulse = pow(0.5 + 0.5 * sin(p.y * 2.6 + p.x * 1.2 - time * 1.5), 10.0);
+    p += sin(time * (0.7 + seed.x) + seed.yzx * 6.283) * 0.012;
+
+    float turn = time * 0.16 + spin + flight * 0.9;
+    p.xz = mat2(cos(turn), sin(turn), -sin(turn), cos(turn)) * p.xz;
+    float lean = 0.32 + sin(time * 0.17) * 0.08;
+    p.yz = mat2(cos(lean), sin(lean), -sin(lean), cos(lean)) * p.yz;
+    p.xy = mat2(cos(tilt), sin(tilt), -sin(tilt), cos(tilt)) * p.xy;
+
+    depth = p.z;
+    pixel = center + vec2(p.x, -p.y) * size * (3.2 / (3.2 - p.z));
+    glow = flight * 0.3 + pulse * 0.55;
+  }
+
+  // The pointer parts the swarm like a magnetic field.
+  vec2 away = pixel - pointer.xy;
+  float reach = length(away) + 0.001;
+  float field = exp(-reach * reach / 9000.0) * pointer.z;
+  pixel += (away / reach) * field * 46.0;
+
+  vec2 outward = pixel - ripple.xy;
+  float distance = length(outward) + 0.001;
+  float band = (distance - ripple.z * 620.0) / 70.0;
+  float wave = exp(-band * band) * max(0.0, 1.0 - ripple.z / ${RIPPLE_SECONDS.toFixed(1)});
+  pixel += (outward / distance) * wave * 34.0;
+  glow += field * 0.8 + wave;
+
+  float near = clamp(depth * 0.5 + 0.5, 0.0, 1.0);
+  float atom = step(0.93, seed.z);
+  gl_Position = vec4(pixel.x / screen.x * 2.0 - 1.0, 1.0 - pixel.y / screen.y * 2.0, 0.0, 1.0);
+  // Twice the visible dot, leaving room for its halo.
+  gl_PointSize = (1.5 + near * 1.8 + atom * 2.8 + glow * 1.4) * 2.2 * ratio;
+  float twinkle = 0.85 + 0.15 * sin(time * 2.0 + seed.y * 40.0);
+  color = vec4(
+    mix(mainColor, accentColor, smoothstep(0.25, 0.75, seed.y * 0.5 + near * 0.5)),
+    clamp((0.16 + near * 0.6 + glow * 0.4) * twinkle, 0.0, 1.0) * opacity
+  );
+}`;
+
+const FRAGMENT = `
+precision mediump float;
+varying vec4 color;
+uniform float isBond;
+void main() {
+  float reach = length(gl_PointCoord - 0.5) * 2.0;
+  float core = 1.0 - smoothstep(0.32, 0.5, reach);
+  float halo = pow(max(0.0, 1.0 - reach), 2.0) * 0.45;
+  float edge = isBond > 0.5 ? 1.0 : min(core + halo, 1.0);
+  gl_FragColor = vec4(color.rgb, 1.0) * color.a * edge;
+}`;
+
+function toRgb(hex: string): [number, number, number] {
+  const value = parseInt(hex.slice(1), 16);
+  return [(value >> 16) / 255, ((value >> 8) & 255) / 255, (value & 255) / 255];
+}
+
+function createProgram(gl: WebGLRenderingContext): WebGLProgram | null {
+  const program = gl.createProgram();
+  for (const [type, source] of [
+    [gl.VERTEX_SHADER, VERTEX],
+    [gl.FRAGMENT_SHADER, FRAGMENT],
+  ] as const) {
+    const shader = gl.createShader(type);
+    if (!shader) return null;
+    gl.shaderSource(shader, source);
+    gl.compileShader(shader);
+    gl.attachShader(program, shader);
+    gl.deleteShader(shader);
+  }
+  gl.linkProgram(program);
+  return gl.getProgramParameter(program, gl.LINK_STATUS) ? program : null;
+}
+
+function mix(a: number, b: number, t: number) {
+  return a + (b - a) * t;
+}
+
+/**
+ * Futuristic particle swarm behind every page. It starts as a carbon molecule
+ * and, as the page scrolls, flies from place to place, rebuilding itself as a
+ * nanotube, DNA helix, graphene sheet and energy coil.
+ */
+export function NanoSwarm({ season }: { season: Season }) {
+  const canvasRef = useRef<HTMLCanvasElement>(null);
+  const colorsRef = useRef<{ colors: Colors; isDark: boolean } | null>(null);
+  const firstStopRef = useRef(0);
+  const redrawRef = useRef<(() => void) | null>(null);
+  const { resolvedTheme } = useTheme();
+  const isHome = usePathname() === "/";
+
+  // Theme, season and page changes are read by the next frame, no restart needed.
+  useEffect(() => {
+    const isDark = resolvedTheme !== "light";
+    colorsRef.current = {
+      colors: palettes[season ?? "default"][isDark ? "dark" : "light"],
+      isDark,
+    };
+    // Other pages skip the hero's stop, so the swarm flies aside on navigation.
+    firstStopRef.current = isHome ? 0 : 2;
+    redrawRef.current?.();
+  }, [season, resolvedTheme, isHome]);
+
+  useEffect(() => {
+    const canvas = canvasRef.current;
+    const gl = canvas?.getContext("webgl", {
+      alpha: true,
+      premultipliedAlpha: true,
+      antialias: true,
+      depth: false,
+    });
+    if (!canvas || !gl) return;
+
+    const count = window.innerWidth < 768 ? 2600 : 5200;
+    const shapes = createNanoShapes(count);
+    const seeds = new Float32Array(count * 4);
+    for (let i = 0; i < seeds.length; i++) seeds[i] = seeded(i, 20);
+
+    const motionQuery = window.matchMedia("(prefers-reduced-motion: reduce)");
+    const pointer = { x: 0, y: 0, targetX: 0, targetY: 0, pull: 0, active: false };
+    const ripple = { x: 0, y: 0, age: RIPPLE_SECONDS };
+    const uniforms = new Map<string, WebGLUniformLocation | null>();
+    let program: WebGLProgram | null = null;
+    let buffers: WebGLBuffer[] = [];
+    let bondBuffers: WebGLBuffer[] = [];
+    let seedBuffer: WebGLBuffer | null = null;
+    let width = 0;
+    let height = 0;
+    let ratio = 1;
+    let time = 0;
+    let stage = firstStopRef.current;
+    let lastFrame = 0;
+    let rafId = 0;
+
+    const createBuffer = (data: Float32Array) => {
+      const buffer = gl.createBuffer();
+      gl.bindBuffer(gl.ARRAY_BUFFER, buffer);
+      gl.bufferData(gl.ARRAY_BUFFER, data, gl.STATIC_DRAW);
+      return buffer;
+    };
+
+    const setup = () => {
+      program = createProgram(gl);
+      uniforms.clear();
+      if (!program) return;
+      buffers = shapes.map((shape) => createBuffer(shape.particles));
+      bondBuffers = shapes.map((shape) => createBuffer(shape.bonds));
+      seedBuffer = createBuffer(seeds);
+      gl.enable(gl.BLEND);
+    };
+
+    const uniform = (name: string) => {
+      if (!uniforms.has(name) && program) {
+        uniforms.set(name, gl.getUniformLocation(program, name));
+      }
+      return uniforms.get(name) ?? null;
+    };
+
+    const bind = (name: string, buffer: WebGLBuffer | null, parts: number) => {
+      if (!program) return;
+      const location = gl.getAttribLocation(program, name);
+      gl.bindBuffer(gl.ARRAY_BUFFER, buffer);
+      gl.enableVertexAttribArray(location);
+      gl.vertexAttribPointer(location, parts, gl.FLOAT, false, 0, 0);
+    };
+
+    /** Shape for a whole stage: 0, 1, 2, 3, 4, 1, 2, 3, 4, 1… */
+    const stopIndex = (whole: number) =>
+      whole === 0 ? 0 : ((whole - 1) % (shapes.length - 1)) + 1;
+
+    const drawBonds = (index: number, travel: number, opacity: number) => {
+      if (!program || opacity <= 0) return;
+      bind("from", bondBuffers[index], 3);
+      bind("to", bondBuffers[index], 3);
+      // Every bond end shares one neutral seed, so it stays with its shape.
+      const seed = gl.getAttribLocation(program, "seed");
+      gl.disableVertexAttribArray(seed);
+      gl.vertexAttrib4f(seed, 0.5, 0.5, 0.5, 1);
+      gl.uniform1f(uniform("travel"), travel);
+      gl.uniform1f(uniform("opacity"), opacity);
+      gl.uniform1f(uniform("isBond"), 1);
+      gl.drawArrays(gl.LINES, 0, shapes[index].bonds.length / 3);
+    };
+
+    const draw = () => {
+      if (!program || !colorsRef.current || !width) return;
+      const { colors, isDark } = colorsRef.current;
+      const stops = width < 768 ? narrowStops : wideStops;
+      const whole = Math.floor(stage);
+      const fromIndex = stopIndex(whole);
+      const toIndex = stopIndex(whole + 1);
+      // Rest at each stop for a while, then fly during the middle of the scroll.
+      const linear = Math.min(Math.max((stage - whole - 0.3) / 0.45, 0), 1);
+      const eased = linear * linear * (3 - 2 * linear);
+      const a = stops[fromIndex];
+      const b = stops[toIndex];
+      const shorter = Math.min(width, height);
+
+      gl.viewport(0, 0, canvas.width, canvas.height);
+      gl.clearColor(0, 0, 0, 0);
+      gl.clear(gl.COLOR_BUFFER_BIT);
+      // Light adds up on dark pages; on light pages it has to cover instead.
+      gl.blendFunc(gl.ONE, isDark ? gl.ONE : gl.ONE_MINUS_SRC_ALPHA);
+      gl.useProgram(program);
+      bind("from", buffers[fromIndex], 3);
+      bind("to", buffers[toIndex], 3);
+      bind("seed", seedBuffer, 4);
+      gl.uniform2f(uniform("screen"), width, height);
+      gl.uniform2f(
+        uniform("center"),
+        mix(a.x, b.x, eased) * width,
+        // A small arc keeps the flight from looking like a straight slide.
+        (mix(a.y, b.y, eased) - Math.sin(eased * Math.PI) * 0.08) * height,
+      );
+      gl.uniform1f(uniform("size"), mix(a.size, b.size, eased) * shorter);
+      gl.uniform1f(uniform("tilt"), mix(a.tilt, b.tilt, eased));
+      gl.uniform1f(uniform("travel"), linear);
+      gl.uniform1f(uniform("time"), time);
+      gl.uniform1f(uniform("ratio"), ratio);
+      gl.uniform3f(uniform("pointer"), pointer.x, pointer.y, pointer.pull);
+      gl.uniform3f(uniform("ripple"), ripple.x, ripple.y, ripple.age);
+      gl.uniform3fv(uniform("mainColor"), toRgb(colors[0]));
+      gl.uniform3fv(uniform("accentColor"), toRgb(colors[1]));
+      // Scrolling turns the structure as well as moving it.
+      gl.uniform1f(uniform("spin"), stage * 1.1);
+      const opacity = mix(a.opacity, b.opacity, eased);
+      gl.uniform1f(uniform("opacity"), opacity);
+      gl.uniform1f(uniform("isBond"), 0);
+      gl.drawArrays(gl.POINTS, 0, count);
+
+      // Bonds dissolve as the swarm takes off and form again as it lands.
+      const bondStrength = isDark ? 0.5 : 0.6;
+      drawBonds(fromIndex, 0, opacity * bondStrength * (1 - linear * 5));
+      drawBonds(toIndex, 1, opacity * bondStrength * (linear * 5 - 4));
+    };
+
+    // Browsers pause requestAnimationFrame in hidden tabs, so this idles there.
+    const frame = (now: number) => {
+      const dt = Math.min((now - (lastFrame || now)) / 1000, 0.05);
+      lastFrame = now;
+      time += dt;
+      const target =
+        firstStopRef.current +
+        Math.max(window.scrollY, 0) / (window.innerHeight * SCREENS_PER_STOP);
+      stage = Math.max(0, mix(stage, target, 1 - Math.exp(-dt * 4.5)));
+      const follow = 1 - Math.exp(-dt * 12);
+      pointer.x = mix(pointer.x, pointer.targetX, follow);
+      pointer.y = mix(pointer.y, pointer.targetY, follow);
+      pointer.pull = mix(pointer.pull, pointer.active ? 1 : 0, 1 - Math.exp(-dt * 6));
+      ripple.age = Math.min(ripple.age + dt, RIPPLE_SECONDS);
+      draw();
+      rafId = window.requestAnimationFrame(frame);
+    };
+
+    const start = () => {
+      window.cancelAnimationFrame(rafId);
+      lastFrame = 0;
+      if (motionQuery.matches) {
+        // Reduced motion: one still shape that doesn't travel or react.
+        stage = firstStopRef.current;
+        pointer.pull = 0;
+        ripple.age = RIPPLE_SECONDS;
+        draw();
+      } else {
+        rafId = window.requestAnimationFrame(frame);
+      }
+    };
+
+    const resize = () => {
+      width = canvas.clientWidth;
+      height = canvas.clientHeight;
+      ratio = Math.min(window.devicePixelRatio || 1, 2);
+      canvas.width = Math.round(width * ratio);
+      canvas.height = Math.round(height * ratio);
+      start();
+    };
+
+    const handleMove = (event: PointerEvent) => {
+      pointer.targetX = event.clientX;
+      pointer.targetY = event.clientY;
+      if (!pointer.active && pointer.pull < 0.05) {
+        pointer.x = event.clientX;
+        pointer.y = event.clientY;
+      }
+      pointer.active = true;
+    };
+    const handleDown = (event: PointerEvent) => {
+      handleMove(event);
+      ripple.x = event.clientX;
+      ripple.y = event.clientY;
+      ripple.age = 0;
+    };
+    const release = () => {
+      pointer.active = false;
+    };
+    const handleUp = (event: PointerEvent) => {
+      // A lifted finger is gone; a mouse is still hovering.
+      if (event.pointerType !== "mouse") release();
+    };
+    const handleLost = (event: Event) => {
+      event.preventDefault();
+      window.cancelAnimationFrame(rafId);
+      program = null;
+    };
+    const handleRestored = () => {
+      setup();
+      start();
+    };
+
+    setup();
+    redrawRef.current = () => {
+      if (motionQuery.matches) start();
+    };
+    const resizeObserver = new ResizeObserver(resize);
+    resizeObserver.observe(canvas);
+    const root = document.documentElement;
+    window.addEventListener("pointermove", handleMove, { passive: true });
+    window.addEventListener("pointerdown", handleDown, { passive: true });
+    window.addEventListener("pointerup", handleUp);
+    window.addEventListener("pointercancel", release);
+    root.addEventListener("pointerleave", release);
+    motionQuery.addEventListener("change", start);
+    canvas.addEventListener("webglcontextlost", handleLost);
+    canvas.addEventListener("webglcontextrestored", handleRestored);
+
+    return () => {
+      window.cancelAnimationFrame(rafId);
+      redrawRef.current = null;
+      resizeObserver.disconnect();
+      window.removeEventListener("pointermove", handleMove);
+      window.removeEventListener("pointerdown", handleDown);
+      window.removeEventListener("pointerup", handleUp);
+      window.removeEventListener("pointercancel", release);
+      root.removeEventListener("pointerleave", release);
+      motionQuery.removeEventListener("change", start);
+      canvas.removeEventListener("webglcontextlost", handleLost);
+      canvas.removeEventListener("webglcontextrestored", handleRestored);
+      for (const buffer of [...buffers, ...bondBuffers, seedBuffer]) gl.deleteBuffer(buffer);
+      gl.deleteProgram(program);
+    };
+  }, []);
+
+  // h-lvh keeps the size steady while mobile browser bars show and hide.
+  return (
+    <canvas
+      ref={canvasRef}
+      aria-hidden="true"
+      className="absolute inset-x-0 top-0 w-full h-lvh pointer-events-none"
+    />
+  );
+}
