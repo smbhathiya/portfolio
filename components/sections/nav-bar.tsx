@@ -236,7 +236,7 @@ export function NavBar() {
                   Available for opportunities
                 </span>
               </div>
-              <p className="font-mono text-[11px] text-muted-foreground/70">
+              <p className="font-mono text-[11px] text-muted-foreground">
                 info@bhathiya.dev · Kadawatha, Sri Lanka
               </p>
             </div>

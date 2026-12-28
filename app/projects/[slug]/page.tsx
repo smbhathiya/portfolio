@@ -23,6 +23,9 @@ const pageTitle = (p: Project) =>
 const displayTags = (p: Project) => p.tag.filter((t) => t !== "All");
 const hasLiveDemo = (p: Project) => Boolean(p.previewUrl && p.previewUrl !== "#");
 
+// Unknown slugs get a real 404 status instead of a streamed 200 page.
+export const dynamicParams = false;
+
 export function generateStaticParams() {
   return getPublicProjects().map((p) => ({ slug: p.slug }));
 }

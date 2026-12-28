@@ -1,7 +1,20 @@
 import { NextRequest, NextResponse } from "next/server";
 import { Resend } from "resend";
+import { CONTACT_LIMITS } from "@/lib/contact-limits";
+import { isRateLimited } from "@/lib/rate-limit";
 
 const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+
+const MAX_MESSAGES = 5;
+const WINDOW_MS = 10 * 60 * 1000;
+
+function clientIp(req: NextRequest) {
+  return (
+    req.headers.get("x-real-ip") ??
+    req.headers.get("x-forwarded-for")?.split(",")[0].trim() ??
+    "unknown"
+  );
+}
 
 function escapeHtml(value: string) {
   return value
@@ -18,8 +31,19 @@ export async function POST(req: NextRequest) {
     return NextResponse.json({ error: "Email service is not configured." }, { status: 500 });
   }
 
+  let body;
   try {
-    const body = await req.json();
+    body = await req.json();
+  } catch {
+    return NextResponse.json({ error: "Invalid request." }, { status: 400 });
+  }
+
+  try {
+    // Bots that fill in the hidden field get a normal-looking reply, no email.
+    if (body?.hp_field) {
+      return NextResponse.json({ success: true });
+    }
+
     const fields = ["name", "email", "subject", "message"] as const;
     const [name, email, subject, message] = fields.map((key) =>
       typeof body?.[key] === "string" ? body[key].trim() : "",
@@ -30,6 +54,16 @@ export async function POST(req: NextRequest) {
     }
     if (!EMAIL_RE.test(email)) {
       return NextResponse.json({ error: "Please enter a valid email address." }, { status: 400 });
+    }
+
+    if (fields.some((key) => body[key].trim().length > CONTACT_LIMITS[key])) {
+      return NextResponse.json({ error: "One of the fields is too long." }, { status: 400 });
+    }
+    if (isRateLimited(clientIp(req), MAX_MESSAGES, WINDOW_MS)) {
+      return NextResponse.json(
+        { error: "Too many messages. Please try again in a few minutes." },
+        { status: 429, headers: { "Retry-After": String(WINDOW_MS / 1000) } },
+      );
     }
 
     const safe = {
@@ -61,7 +95,8 @@ export async function POST(req: NextRequest) {
     });
 
     if (error) {
-      return NextResponse.json({ error: error.message }, { status: 500 });
+      console.error("Resend failed to send a contact message:", error);
+      return NextResponse.json({ error: "Failed to send message." }, { status: 500 });
     }
 
     return NextResponse.json({ success: true });
